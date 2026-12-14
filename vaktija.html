@@ -276,7 +276,7 @@
             max-width: 920px;
             width: calc(100% - 40px);
             margin: 0 auto 28px auto;
-            min-height: 56px;
+            height: 112px; /* fixed: room for ~3 lines; longer texts shrink to fit (fitFooter) */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -288,6 +288,7 @@
             position: absolute;
             width: 100%;
             padding: 0 20px;
+            line-height: 1.45;
             opacity: 1;
             transition: opacity 0.8s ease;
         }
@@ -842,18 +843,41 @@
         // ── FOOTER ────────────────────────────────────────────────────────────────
         // Cycles through all 50 entries sequentially, one every 10 seconds
         let footerIndex = 0;
+        const FOOTER_MAX_PX = 17, FOOTER_MIN_PX = 11;
+
+        // Shrinks the font of long texts until they fit inside the green bar; short texts stay at 17px
+        function fitFooter() {
+            const el = document.getElementById('footer-text');
+            const bar = el.parentElement;
+            const cs = getComputedStyle(bar);
+            const room = bar.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            let size = FOOTER_MAX_PX;
+            el.style.fontSize = size + 'px';
+            while (el.offsetHeight > room && size > FOOTER_MIN_PX) {
+                size -= 0.5;
+                el.style.fontSize = size + 'px';
+            }
+        }
+
+        function showFooter(text) {
+            document.getElementById('footer-text').innerText = text;
+            fitFooter();
+        }
+
         function updateFooter() {
             footerIndex = (footerIndex + 1) % FOOTER_TEXTS.length;
             const el = document.getElementById('footer-text');
             el.classList.add('fade-out');
-            setTimeout(() => { el.innerText = FOOTER_TEXTS[footerIndex]; el.classList.remove('fade-out'); }, 850);
+            setTimeout(() => { showFooter(FOOTER_TEXTS[footerIndex]); el.classList.remove('fade-out'); }, 850);
         }
+        window.addEventListener('resize', fitFooter);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFooter);
 
         // ── INIT ──────────────────────────────────────────────────────────────────
         (() => {
             // Start at a random entry so it doesn't always begin from #1 on page load
             footerIndex = Math.floor(Math.random() * FOOTER_TEXTS.length);
-            document.getElementById('footer-text').innerText = FOOTER_TEXTS[footerIndex];
+            showFooter(FOOTER_TEXTS[footerIndex]);
         })();
 
         // One-time migration: clear stale sabah
