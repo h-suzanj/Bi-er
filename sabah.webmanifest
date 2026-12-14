@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f4f1",
-  "theme_color": "#1e7f4f",
+  "background_color": "#F6F3EC",
+  "theme_color": "#17603F",
   "shortcuts": [
     { "name": "Sabah", "url": "./sabah.html#sabah" },
     { "name": "Ramazan", "url": "./sabah.html#ramazan" },
