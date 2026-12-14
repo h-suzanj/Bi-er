@@ -1,2569 +1,1157 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bs">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Moj džemat</title>
-    <link rel="icon" type="image/png" href="icon-192.png" />
-    <link rel="manifest" href="sabah.webmanifest" />
-    <meta name="theme-color" content="#17603F" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Moj džemat" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="manifest" href="sabah.webmanifest">
+    <meta name="theme-color" content="#17603F">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Moj džemat">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-      :root {
-        --ground: #f6f3ec;
-        --ink: #16231c;
-        --em: #17603f;
-        --em-dark: #0f4a30;
-        --em-soft: #e4f0e8;
-        --em-track: #9cc9af;
-        --night: #12293b;
-        --gold-chip: #f1d9a0;
-        --gold-text: #8a5f00;
-        --gold-dot: #c08a1e;
-        --muted: #5e6b63;
-        --line: #cfddd4;
-        --rule: #eeeae0;
-        --err: #a3372e;
-        --shadow:
-          0 1px 2px rgba(22, 35, 28, 0.06), 0 6px 18px rgba(22, 35, 28, 0.05);
-      }
-
-      [hidden] {
-        display: none !important;
-      }
-      html {
-        background: var(--ground);
-      }
-      body {
-        font-family: "Cairo", sans-serif;
-        color: var(--ink);
-        background: var(--ground);
-        min-height: 100vh;
-        padding-bottom: calc(96px + env(safe-area-inset-bottom));
-        -webkit-text-size-adjust: 100%;
-      }
-      button,
-      input,
-      textarea {
-        font: inherit;
-        color: inherit;
-      }
-      .app {
-        max-width: 480px;
-        margin: 0 auto;
-      }
-
-      /* ── Headers ── */
-      .hero {
-        position: relative;
-        overflow: hidden;
-        color: #fff;
-        background: var(--em);
-        padding: calc(20px + env(safe-area-inset-top)) 20px 24px;
-        border-radius: 0 0 28px 28px;
-      }
-      .hero.night {
-        background: var(--night);
-      }
-      .hero .pattern {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0.1;
-        pointer-events: none;
-      }
-      .hero > *:not(.pattern):not(.moon) {
-        position: relative;
-      }
-      .top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-      }
-      .top .name {
-        font-size: 20px;
-        font-weight: 800;
-        letter-spacing: 0.02em;
-        line-height: 1.3;
-      }
-      .top .sub {
-        font-size: 13px;
-        color: var(--gold-chip);
-        font-weight: 600;
-      }
-      .icon-btn {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
-        border: none;
-        cursor: pointer;
-        flex-shrink: 0;
-        background: rgba(255, 255, 255, 0.14);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .icon-btn svg {
-        width: 22px;
-        height: 22px;
-      }
-      .icon-btn.on {
-        background: #fff;
-        color: var(--em);
-      }
-      .kicker {
-        margin-top: 22px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #cfe6d9;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      .hero-row {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 10px;
-        margin-top: 2px;
-      }
-      .hero-time {
-        font-size: 64px;
-        font-weight: 800;
-        line-height: 1;
-        font-variant-numeric: tabular-nums;
-      }
-      .chip {
-        font-size: 13px;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 99px;
-        margin-bottom: 8px;
-        white-space: nowrap;
-        background: var(--gold-chip);
-        color: #5a3e00;
-      }
-      .chip.manual {
-        background: #fff;
-        color: var(--em);
-      }
-      .chip.ram {
-        background: var(--night);
-        color: var(--gold-chip);
-      }
-      .hero-line {
-        margin-top: 10px;
-        font-size: 14px;
-        color: var(--em-soft);
-      }
-      .hero-note {
-        margin-top: 2px;
-        font-size: 13px;
-        color: #cfe6d9;
-      }
-
-      .hero .moon {
-        position: absolute;
-        right: 18px;
-        top: calc(62px + env(safe-area-inset-top));
-        width: 84px;
-        height: 84px;
-        color: var(--gold-chip);
-        opacity: 0.9;
-        pointer-events: none;
-      }
-      .pill {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(255, 255, 255, 0.12);
-        padding: 6px 12px 6px 9px;
-        border-radius: 99px;
-        font-size: 13px;
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      .pill i {
-        width: 10px;
-        height: 10px;
-        border-radius: 5px;
-        background: #9aa7a0;
-      }
-      .pill.on i {
-        background: #7be0a6;
-      }
-      .pill.soon i {
-        background: var(--gold-chip);
-      }
-      .ram-big {
-        margin-top: 24px;
-        font-size: 40px;
-        font-weight: 800;
-        line-height: 1.1;
-        padding-right: 96px;
-      }
-      .ram-sub {
-        font-size: 16px;
-        color: #d7e2ec;
-        padding-right: 96px;
-      }
-      .prog {
-        margin-top: 16px;
-        height: 8px;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, 0.16);
-      }
-      .prog div {
-        height: 8px;
-        border-radius: 4px;
-        background: var(--gold-chip);
-      }
-      .range {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        margin-top: 6px;
-        font-size: 13px;
-        color: #d7e2ec;
-      }
-
-      .hero.compact {
-        padding-bottom: 18px;
-      }
-
-      /* ── Content ── */
-      .content {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        padding: 18px 16px 0;
-      }
-      .card {
-        background: #fff;
-        border-radius: 18px;
-        padding: 16px 18px 18px;
-        box-shadow: var(--shadow);
-      }
-      h2 {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--muted);
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        margin-bottom: 12px;
-      }
-      .note {
-        font-size: 13px;
-        color: var(--muted);
-        line-height: 1.45;
-      }
-      .pane {
-        display: none;
-      }
-      .pane.on {
-        display: block;
-      }
-
-      /* timeline */
-      .tl {
-        position: relative;
-        height: 34px;
-      }
-      .tl .track,
-      .tl .fill {
-        position: absolute;
-        left: 0;
-        top: 15px;
-        height: 4px;
-        border-radius: 2px;
-      }
-      .tl .track {
-        right: 0;
-        background: var(--em-soft);
-      }
-      .tl .fill {
-        background: var(--em-track);
-      }
-      .tl .dot {
-        position: absolute;
-        top: 6px;
-        width: 22px;
-        height: 22px;
-        margin-left: -11px;
-        border-radius: 11px;
-        background: var(--em);
-        border: 3px solid #fff;
-        box-shadow: 0 0 0 1px var(--em);
-        transition: left 0.2s;
-      }
-      .tl-labels {
-        display: flex;
-        justify-content: space-between;
-        margin: 4px 0 12px;
-      }
-      .tl-labels b {
-        display: block;
-        font-size: 18px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-      }
-      .tl-labels span {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      .tl-labels .mid {
-        text-align: center;
-        color: var(--em);
-      }
-      .tl-labels .mid b {
-        font-weight: 800;
-      }
-      .tl-labels .mid span {
-        color: var(--em);
-        font-weight: 600;
-      }
-      .tl-labels .end {
-        text-align: right;
-      }
-
-      /* stepper */
-      .stepper {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .round {
-        width: 56px;
-        height: 56px;
-        border-radius: 28px;
-        flex-shrink: 0;
-        cursor: pointer;
-        border: 1.5px solid var(--line);
-        background: #fff;
-        color: var(--em);
-        font-size: 28px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .round:active {
-        background: var(--em-soft);
-      }
-      .round.sm {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
-        font-size: 22px;
-      }
-      .big-time {
-        position: relative;
-        text-align: center;
-      }
-      .big-time .v {
-        font-size: 48px;
-        font-weight: 800;
-        line-height: 1;
-        font-variant-numeric: tabular-nums;
-      }
-      .big-time .c {
-        font-size: 13px;
-        color: var(--muted);
-        margin-top: 4px;
-      }
-      .big-time input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer;
-        font-size: 16px;
-      }
-
-      .lbl {
-        display: block;
-        font-size: 14px;
-        font-weight: 700;
-        margin: 18px 0 8px;
-      }
-      .seg {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-      }
-      .seg button {
-        height: 44px;
-        border-radius: 12px;
-        border: 1.5px solid var(--line);
-        background: #fff;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .seg button.on {
-        background: var(--em);
-        border-color: var(--em);
-        color: #fff;
-      }
-      .linkbtn {
-        background: none;
-        border: none;
-        padding: 0;
-        color: var(--em);
-        font-weight: 700;
-        text-decoration: underline;
-        cursor: pointer;
-        font-size: inherit;
-      }
-      .field {
-        display: block;
-        width: 100%;
-        height: 48px;
-        padding: 0 12px;
-        margin-top: 8px;
-        border: 1.5px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-        font-size: 16px;
-      }
-      .field:focus,
-      textarea:focus {
-        outline: 2px solid var(--em);
-        border-color: transparent;
-      }
-
-      .btn {
-        display: block;
-        width: 100%;
-        height: 52px;
-        margin-top: 16px;
-        border: none;
-        border-radius: 14px;
-        cursor: pointer;
-        background: var(--em);
-        color: #fff;
-        font-size: 17px;
-        font-weight: 700;
-      }
-      .btn:active {
-        background: var(--em-dark);
-      }
-      .btn:disabled {
-        opacity: 0.55;
-        cursor: default;
-      }
-      .textbtn {
-        display: block;
-        margin: 12px auto 0;
-        background: none;
-        border: none;
-        cursor: pointer;
-        min-height: 44px;
-        padding: 0 12px;
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--gold-text);
-      }
-      .textbtn:disabled {
-        opacity: 0.55;
-      }
-
-      /* ramazan */
-      .tiles {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-      .tile {
-        background: #fff;
-        border-radius: 18px;
-        padding: 14px 16px;
-        box-shadow: var(--shadow);
-      }
-      .tile .k {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--muted);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      .tile .v {
-        font-size: 36px;
-        font-weight: 800;
-        line-height: 1.1;
-        font-variant-numeric: tabular-nums;
-        color: var(--em);
-      }
-      .tile.nightv .v {
-        color: var(--night);
-      }
-      .tile .s {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      .warn {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--err);
-      }
-      .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--rule);
-      }
-      .row .t {
-        font-size: 16px;
-        font-weight: 700;
-      }
-      .row .d {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      .row .ctl {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .num {
-        display: flex;
-        align-items: baseline;
-        justify-content: center;
-        gap: 3px;
-        min-width: 76px;
-      }
-      .num input {
-        width: 50px;
-        border: none;
-        border-bottom: 2px dashed var(--line);
-        background: none;
-        text-align: center;
-        font-size: 20px;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-        -moz-appearance: textfield;
-        padding: 0;
-      }
-      .num input::-webkit-outer-spin-button,
-      .num input::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-      }
-      .num input:focus {
-        outline: none;
-        border-bottom-color: var(--em);
-      }
-      .num span {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--muted);
-      }
-      .two {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin-top: 14px;
-      }
-      .two label {
-        font-size: 14px;
-        font-weight: 700;
-        min-width: 0;
-      }
-      .two .field {
-        padding: 0 8px;
-        min-width: 0;
-      }
-
-      /* obavijesti */
-      .tv {
-        background: var(--ink);
-        border-radius: 14px;
-        padding: 10px;
-      }
-      .tv div {
-        background: #1e7f4f;
-        border-radius: 6px;
-        padding: 12px 14px;
-        min-height: 48px;
-        color: #fff;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.4;
-        text-align: center;
-        overflow-wrap: anywhere;
-      }
-      .tv .tag {
-        display: inline-block;
-        background: #b8860b;
-        font-size: 11px;
-        letter-spacing: 0.1em;
-        padding: 1px 7px;
-        border-radius: 4px;
-        margin-right: 6px;
-        vertical-align: 1px;
-      }
-      .tv .ph {
-        font-weight: 400;
-        opacity: 0.75;
-      }
-      .ob-item {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--rule);
-      }
-      .ob-item:last-child {
-        border-bottom: none;
-      }
-      .ob-item .dt {
-        width: 10px;
-        height: 10px;
-        border-radius: 5px;
-        margin-top: 7px;
-        flex-shrink: 0;
-        background: #2e9e5f;
-      }
-      .ob-item .dt.soon {
-        background: none;
-        border: 2px solid var(--gold-text);
-      }
-      .ob-item .dt.old {
-        background: #b9c2bc;
-      }
-      .ob-item .tx {
-        flex: 1;
-        min-width: 0;
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-      }
-      .ob-item .when {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        color: #1e6b45;
-        margin-top: 2px;
-      }
-      .ob-item .when.soon {
-        color: var(--gold-text);
-      }
-      .ob-item .when.old {
-        color: var(--muted);
-      }
-      .ob-item button {
-        width: 44px;
-        height: 44px;
-        margin: -8px -10px 0 0;
-        border: none;
-        background: none;
-        color: var(--err);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-      .ob-item button svg {
-        width: 20px;
-        height: 20px;
-      }
-      .ob-empty {
-        font-size: 14px;
-        color: var(--muted);
-        padding: 4px 0 10px;
-      }
-      .tpl {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .tpl button {
-        height: 40px;
-        padding: 0 14px;
-        border-radius: 20px;
-        border: 1.5px solid var(--line);
-        background: #fff;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .tpl button:active {
-        background: var(--em-soft);
-        border-color: var(--em);
-        color: var(--em);
-      }
-      textarea {
-        display: block;
-        width: 100%;
-        padding: 10px 12px;
-        border: 1.5px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-        font-size: 16px;
-        line-height: 1.4;
-        resize: vertical;
-      }
-      .meta {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 13px;
-        color: var(--muted);
-        margin-top: 6px;
-      }
-
-      /* settings */
-      details summary {
-        cursor: pointer;
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--ink);
-        min-height: 28px;
-      }
-      details p {
-        font-size: 13px;
-        color: var(--muted);
-        margin: 8px 0;
-        line-height: 1.5;
-      }
-      details a,
-      #pass-saved a {
-        color: var(--em);
-        font-weight: 700;
-      }
-      .card label.f {
-        display: block;
-        font-size: 14px;
-        font-weight: 700;
-        margin-top: 12px;
-      }
-
-      /* install + test banner */
-      #install {
-        display: none;
-      }
-      #install .btn {
-        margin-top: 0;
-      }
-      #install p {
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.5;
-      }
-      #test-banner {
-        display: none;
-        background: #fff3cd;
-        color: #6b4e00;
-        border: 1.5px dashed #b8860b;
-        border-radius: 10px;
-        padding: 10px 12px;
-        margin: 10px 16px 0;
-        font-size: 14px;
-        font-weight: 700;
-        text-align: center;
-      }
-
-      /* message */
-      #msg {
-        font-size: 15px;
-        font-weight: 700;
-        text-align: center;
-        margin: 16px 16px 0;
-        min-height: 1px;
-      }
-      #msg:not(:empty) {
-        position: sticky;
-        bottom: calc(84px + env(safe-area-inset-bottom));
-        z-index: 5;
-        background: #fff;
-        border-radius: 12px;
-        padding: 10px 14px;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
-      }
-      #msg.ok {
-        color: var(--em);
-      }
-      #msg.err {
-        color: var(--err);
-      }
-
-      /* bottom nav */
-      .tabbar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 10;
-        display: flex;
-        justify-content: center;
-        background: #fff;
-        border-top: 1px solid #e6e2d8;
-        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      }
-      .tabbar button {
-        flex: 1;
-        max-width: 150px;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--muted);
-        background: none;
-        border: none;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .tabbar svg {
-        width: 24px;
-        height: 24px;
-        padding: 4px 18px;
-        box-sizing: content-box;
-        border-radius: 99px;
-      }
-      .tabbar button.on {
-        color: var(--em);
-      }
-      .tabbar button.on svg {
-        background: var(--em-soft);
-      }
-      .tabbar .dot {
-        position: absolute;
-        top: 2px;
-        left: calc(50% + 10px);
-        width: 10px;
-        height: 10px;
-        border-radius: 5px;
-        background: var(--gold-dot);
-        border: 2px solid #fff;
-      }
-
-      /* password dialog */
-      .modal {
-        position: fixed;
-        inset: 0;
-        z-index: 20;
-        background: rgba(0, 0, 0, 0.45);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-      }
-      .modal[hidden] {
-        display: none;
-      }
-      .modal .card {
-        width: 100%;
-        max-width: 380px;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .tl .dot {
-          transition: none;
+        :root {
+            --ground: #F6F3EC;
+            --ink: #16231C;
+            --em: #17603F;
+            --em-dark: #0F4A30;
+            --em-soft: #E4F0E8;
+            --em-track: #9CC9AF;
+            --night: #12293B;
+            --gold-chip: #F1D9A0;
+            --gold-text: #8A5F00;
+            --gold-dot: #C08A1E;
+            --muted: #5E6B63;
+            --line: #CFDDD4;
+            --rule: #EEEAE0;
+            --err: #A3372E;
+            --shadow: 0 1px 2px rgba(22, 35, 28, .06), 0 6px 18px rgba(22, 35, 28, .05);
         }
-      }
-    </style>
-  </head>
 
-  <body>
+        [hidden] { display: none !important; }
+        html { background: var(--ground); }
+        body {
+            font-family: 'Cairo', sans-serif; color: var(--ink); background: var(--ground);
+            min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom));
+            -webkit-text-size-adjust: 100%;
+        }
+        button, input, textarea { font: inherit; color: inherit; }
+        .app { max-width: 480px; margin: 0 auto; }
+
+        /* ── Headers ── */
+        .hero {
+            position: relative; overflow: hidden; color: #fff; background: var(--em);
+            padding: calc(20px + env(safe-area-inset-top)) 20px 24px; border-radius: 0 0 28px 28px;
+        }
+        .hero.night { background: var(--night); }
+        .hero .pattern { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .1; pointer-events: none; }
+        .hero > *:not(.pattern):not(.moon) { position: relative; }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .top .name { font-size: 20px; font-weight: 800; letter-spacing: .02em; line-height: 1.3; }
+        .top .sub { font-size: 13px; color: var(--gold-chip); font-weight: 600; }
+        .icon-btn {
+            width: 44px; height: 44px; border-radius: 22px; border: none; cursor: pointer; flex-shrink: 0;
+            background: rgba(255, 255, 255, .14); color: #fff; display: flex; align-items: center; justify-content: center;
+        }
+        .icon-btn svg { width: 22px; height: 22px; }
+        .icon-btn.on { background: #fff; color: var(--em); }
+        .kicker { margin-top: 22px; font-size: 13px; font-weight: 600; color: #CFE6D9; letter-spacing: .08em; text-transform: uppercase; }
+        .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 2px; }
+        .hero-time { font-size: 64px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+        .chip { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px; white-space: nowrap; background: var(--gold-chip); color: #5A3E00; }
+        .chip.manual { background: #fff; color: var(--em); }
+        .chip.ram { background: var(--night); color: var(--gold-chip); }
+        .hero-line { margin-top: 10px; font-size: 14px; color: var(--em-soft); }
+        .hero-note { margin-top: 2px; font-size: 13px; color: #CFE6D9; }
+
+        .hero .moon { position: absolute; right: 18px; top: calc(62px + env(safe-area-inset-top)); width: 84px; height: 84px; color: var(--gold-chip); opacity: .9; pointer-events: none; }
+        .pill { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .12); padding: 6px 12px 6px 9px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+        .pill i { width: 10px; height: 10px; border-radius: 5px; background: #9AA7A0; }
+        .pill.on i { background: #7BE0A6; }
+        .pill.soon i { background: var(--gold-chip); }
+        .ram-big { margin-top: 24px; font-size: 40px; font-weight: 800; line-height: 1.1; padding-right: 96px; }
+        .ram-sub { font-size: 16px; color: #D7E2EC; padding-right: 96px; }
+        .prog { margin-top: 16px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); }
+        .prog div { height: 8px; border-radius: 4px; background: var(--gold-chip); }
+        .range { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: #D7E2EC; }
+
+        .hero.compact { padding-bottom: 18px; }
+
+        /* ── Content ── */
+        .content { display: flex; flex-direction: column; gap: 16px; padding: 18px 16px 0; }
+        .card { background: #fff; border-radius: 18px; padding: 16px 18px 18px; box-shadow: var(--shadow); }
+        h2 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; }
+        .note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+        .pane { display: none; }
+        .pane.on { display: block; }
+
+        /* timeline */
+        .tl { position: relative; height: 34px; }
+        .tl .track, .tl .fill { position: absolute; left: 0; top: 15px; height: 4px; border-radius: 2px; }
+        .tl .track { right: 0; background: var(--em-soft); }
+        .tl .fill { background: var(--em-track); }
+        .tl .dot { position: absolute; top: 6px; width: 22px; height: 22px; margin-left: -11px; border-radius: 11px; background: var(--em); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--em); transition: left .2s; }
+        .tl-labels { display: flex; justify-content: space-between; margin: 4px 0 12px; }
+        .tl-labels b { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .tl-labels span { font-size: 13px; color: var(--muted); }
+        .tl-labels .mid { text-align: center; color: var(--em); }
+        .tl-labels .mid b { font-weight: 800; }
+        .tl-labels .mid span { color: var(--em); font-weight: 600; }
+        .tl-labels .end { text-align: right; }
+
+        /* stepper */
+        .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .round {
+            width: 56px; height: 56px; border-radius: 28px; flex-shrink: 0; cursor: pointer;
+            border: 1.5px solid var(--line); background: #fff; color: var(--em);
+            font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .round:active { background: var(--em-soft); }
+        .round.sm { width: 44px; height: 44px; border-radius: 22px; font-size: 22px; }
+        .big-time { position: relative; text-align: center; }
+        .big-time .v { font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+        .big-time .c { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .big-time input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+
+        .lbl { display: block; font-size: 14px; font-weight: 700; margin: 18px 0 8px; }
+        .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+        .seg button {
+            height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
+            font-size: 14px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .seg button.on { background: var(--em); border-color: var(--em); color: #fff; }
+        .linkbtn { background: none; border: none; padding: 0; color: var(--em); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; }
+        .field {
+            display: block; width: 100%; height: 48px; padding: 0 12px; margin-top: 8px;
+            border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px;
+        }
+        .field:focus, textarea:focus { outline: 2px solid var(--em); border-color: transparent; }
+
+        .btn {
+            display: block; width: 100%; height: 52px; margin-top: 16px; border: none; border-radius: 14px; cursor: pointer;
+            background: var(--em); color: #fff; font-size: 17px; font-weight: 700;
+        }
+        .btn:active { background: var(--em-dark); }
+        .btn:disabled { opacity: .55; cursor: default; }
+        .textbtn {
+            display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer;
+            min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 700; color: var(--gold-text);
+        }
+        .textbtn:disabled { opacity: .55; }
+
+        /* ramazan */
+        .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .tile { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); }
+        .tile .k { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+        .tile .v { font-size: 36px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--em); }
+        .tile.nightv .v { color: var(--night); }
+        .tile .s { font-size: 13px; color: var(--muted); }
+        .warn { font-size: 14px; font-weight: 700; color: var(--err); }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+        .row .t { font-size: 16px; font-weight: 700; }
+        .row .d { font-size: 13px; color: var(--muted); }
+        .row .ctl { display: flex; align-items: center; gap: 8px; }
+        .num { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 76px; }
+        .num input {
+            width: 50px; border: none; border-bottom: 2px dashed var(--line); background: none; text-align: center;
+            font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; -moz-appearance: textfield; padding: 0;
+        }
+        .num input::-webkit-outer-spin-button, .num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .num input:focus { outline: none; border-bottom-color: var(--em); }
+        .num span { font-size: 14px; font-weight: 700; color: var(--muted); }
+        .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+        .two label { font-size: 14px; font-weight: 700; min-width: 0; }
+        .two .field { padding: 0 8px; min-width: 0; }
+
+        /* obavijesti */
+        .tv { background: var(--ink); border-radius: 14px; padding: 10px; }
+        .tv div {
+            background: #1E7F4F; border-radius: 6px; padding: 12px 14px; min-height: 48px; color: #fff;
+            font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; overflow-wrap: anywhere;
+        }
+        .tv .tag { display: inline-block; background: #B8860B; font-size: 11px; letter-spacing: .1em; padding: 1px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+        .tv .ph { font-weight: 400; opacity: .75; }
+        .ob-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+        .ob-item:last-child { border-bottom: none; }
+        .ob-item .dt { width: 10px; height: 10px; border-radius: 5px; margin-top: 7px; flex-shrink: 0; background: #2E9E5F; }
+        .ob-item .dt.soon { background: none; border: 2px solid var(--gold-text); }
+        .ob-item .dt.old { background: #B9C2BC; }
+        .ob-item .tx { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+        .ob-item .when { display: block; font-size: 13px; font-weight: 600; color: #1E6B45; margin-top: 2px; }
+        .ob-item .when.soon { color: var(--gold-text); }
+        .ob-item .when.old { color: var(--muted); }
+        .ob-item button { width: 44px; height: 44px; margin: -8px -10px 0 0; border: none; background: none; color: var(--err); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ob-item button svg { width: 20px; height: 20px; }
+        .ob-empty { font-size: 14px; color: var(--muted); padding: 4px 0 10px; }
+        .tpl { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tpl button { height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .tpl button:active { background: var(--em-soft); border-color: var(--em); color: var(--em); }
+        textarea {
+            display: block; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+            background: #fff; font-size: 16px; line-height: 1.4; resize: vertical;
+        }
+        .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+        /* settings */
+        details summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink); min-height: 28px; }
+        details p { font-size: 13px; color: var(--muted); margin: 8px 0; line-height: 1.5; }
+        details a, #pass-saved a { color: var(--em); font-weight: 700; }
+        .card label.f { display: block; font-size: 14px; font-weight: 700; margin-top: 12px; }
+
+        /* install + test banner */
+        #install { display: none; }
+        #install .btn { margin-top: 0; }
+        #install p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+        #test-banner { display: none; background: #fff3cd; color: #6B4E00; border: 1.5px dashed #b8860b; border-radius: 10px; padding: 10px 12px; margin: 10px 16px 0; font-size: 14px; font-weight: 700; text-align: center; }
+
+        /* message */
+        #msg { font-size: 15px; font-weight: 700; text-align: center; margin: 16px 16px 0; min-height: 1px; }
+        #msg:not(:empty) {
+            position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 5; background: #fff;
+            border-radius: 12px; padding: 10px 14px; box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+        }
+        #msg.ok { color: var(--em); }
+        #msg.err { color: var(--err); }
+        #msg.warn { color: var(--gold-text); }
+        .src { margin-top: 6px; font-size: 12px; color: var(--muted); }
+        .src.stale { color: var(--gold-text); font-weight: 700; }
+
+        /* bottom nav */
+        .tabbar {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center;
+            background: #fff; border-top: 1px solid #E6E2D8; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        }
+        .tabbar button {
+            flex: 1; max-width: 150px; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            font-size: 12px; font-weight: 700; color: var(--muted); background: none; border: none; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabbar svg { width: 24px; height: 24px; padding: 4px 18px; box-sizing: content-box; border-radius: 99px; }
+        .tabbar button.on { color: var(--em); }
+        .tabbar button.on svg { background: var(--em-soft); }
+        .tabbar .dot { position: absolute; top: 2px; left: calc(50% + 10px); width: 10px; height: 10px; border-radius: 5px; background: var(--gold-dot); border: 2px solid #fff; }
+
+        /* password dialog */
+        .modal { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal[hidden] { display: none; }
+        .modal .card { width: 100%; max-width: 380px; }
+
+        @media (prefers-reduced-motion: reduce) { .tl .dot { transition: none; } }
+    </style>
+</head>
+
+<body>
     <!-- Decorative eight-point star pattern, reused by every header -->
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <defs>
-        <pattern
-          id="zvijezda"
-          width="56"
-          height="56"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M28 6 L34 22 L50 28 L34 34 L28 50 L22 34 L6 28 L22 22 Z"
-            fill="none"
-            stroke="#fff"
-            stroke-width="1.4"
-          />
-          <rect
-            x="17"
-            y="17"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="#fff"
-            stroke-width="1.4"
-            transform="rotate(45 28 28)"
-          />
-        </pattern>
-        <symbol id="i-gear" viewBox="0 0 24 24">
-          <g
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path
-              d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
-            />
-          </g>
-        </symbol>
-        <symbol id="i-trash" viewBox="0 0 24 24">
-          <g
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 6h18" />
-            <path d="M8 6V4h8v2" />
-            <path d="M6 6l1 14h10l1-14" />
-          </g>
-        </symbol>
-      </defs>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <pattern id="zvijezda" width="56" height="56" patternUnits="userSpaceOnUse">
+                <path d="M28 6 L34 22 L50 28 L34 34 L28 50 L22 34 L6 28 L22 22 Z" fill="none" stroke="#fff" stroke-width="1.4" />
+                <rect x="17" y="17" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.4" transform="rotate(45 28 28)" />
+            </pattern>
+            <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></g></symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></g></symbol>
+        </defs>
     </svg>
 
     <div class="app">
-      <div id="test-banner">
-        LOKALNI TEST — ništa se ne šalje na GitHub. Promjene vidi vaktija.html
-        otvorena u istom pregledniku.
-      </div>
+        <div id="test-banner">LOKALNI TEST — ništa se ne šalje na GitHub. Promjene vidi vaktija.html otvorena u istom pregledniku.</div>
 
-      <!-- ═══════════ SABAH ═══════════ -->
-      <div class="pane" id="pane-sabah">
-        <header class="hero">
-          <svg class="pattern" aria-hidden="true">
-            <rect width="100%" height="100%" fill="url(#zvijezda)" />
-          </svg>
-          <div class="top">
-            <div>
-              <div class="name">Moj džemat</div>
-              <div class="sub">Džemat Bičer · Ž. Stanica</div>
+        <!-- ═══════════ SABAH ═══════════ -->
+        <div class="pane" id="pane-sabah">
+            <header class="hero">
+                <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zvijezda)" /></svg>
+                <div class="top">
+                    <div><div class="name">Moj džemat</div><div class="sub">Džemat Bičer · Ž. Stanica</div></div>
+                    <button class="icon-btn gear-btn" aria-label="Postavke"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
+                </div>
+                <div class="kicker">Sabah na TV-u danas</div>
+                <div class="hero-row">
+                    <div class="hero-time" id="cur-time">--:--</div>
+                    <div class="chip" id="cur-badge">…</div>
+                </div>
+                <div class="hero-line" id="today-line"></div>
+                <div class="hero-note" id="cur-sub"></div>
+            </header>
+
+            <div class="content">
+                <section class="card" id="install">
+                    <button class="btn" id="install-btn" style="display:none">Instaliraj aplikaciju na telefon</button>
+                    <p id="install-ios" style="display:none">Za instalaciju na iPhone: dodirnite <b>Podijeli</b> (kvadrat sa strelicom) → <b>Dodaj na početni ekran</b>.</p>
+                </section>
+
+                <section class="card">
+                    <h2>Jutro danas</h2>
+                    <div class="tl" aria-hidden="true">
+                        <div class="track"></div>
+                        <div class="fill" id="tl-fill" style="width: 89%"></div>
+                        <div class="dot" id="tl-dot" style="left: 50%"></div>
+                    </div>
+                    <div class="tl-labels">
+                        <div><b id="r-zora">--:--</b><span>Zora</span></div>
+                        <div class="mid"><b id="tl-sabah">--:--</b><span>Sabah</span></div>
+                        <div class="end"><b id="r-izlazak">--:--</b><span>Izlazak</span></div>
+                    </div>
+                    <p class="note" id="tl-note">Sabah može biti između zore i 10 minuta prije izlaska sunca.</p>
+                    <p class="src" id="vak-src"></p>
+                </section>
+
+                <section class="card">
+                    <h2>Promijeni sabah</h2>
+                    <div class="stepper">
+                        <button class="round" id="st-minus" aria-label="5 minuta ranije">−</button>
+                        <div class="big-time">
+                            <div class="v" id="st-time" aria-hidden="true">--:--</div>
+                            <div class="c">po 5 min · dodirni za tačno vrijeme</div>
+                            <input type="time" id="in-time" step="60" aria-label="Vrijeme sabaha">
+                        </div>
+                        <button class="round" id="st-plus" aria-label="5 minuta kasnije">+</button>
+                    </div>
+
+                    <span class="lbl">Važi</span>
+                    <div class="seg quick">
+                        <button data-days="0">Danas</button>
+                        <button data-days="6">7 dana</button>
+                        <button data-days="13">14 dana</button>
+                        <button data-days="29">30 dana</button>
+                    </div>
+                    <p class="note" style="margin-top: 8px"><span id="until-line"></span> <button class="linkbtn" id="until-pick">Drugi datum</button></p>
+                    <input type="date" class="field" id="in-until" aria-label="Važi do (uključujući)" hidden>
+
+                    <button class="btn" id="save">Spremi na TV</button>
+                    <button class="textbtn" id="reset">Vrati na automatski</button>
+                </section>
             </div>
-            <button class="icon-btn gear-btn" aria-label="Postavke">
-              <svg aria-hidden="true"><use href="#i-gear" /></svg>
-            </button>
-          </div>
-          <div class="kicker">Sabah na TV-u danas</div>
-          <div class="hero-row">
-            <div class="hero-time" id="cur-time">--:--</div>
-            <div class="chip" id="cur-badge">…</div>
-          </div>
-          <div class="hero-line" id="today-line"></div>
-          <div class="hero-note" id="cur-sub"></div>
-        </header>
-
-        <div class="content">
-          <section class="card" id="install">
-            <button class="btn" id="install-btn" style="display: none">
-              Instaliraj aplikaciju na telefon
-            </button>
-            <p id="install-ios" style="display: none">
-              Za instalaciju na iPhone: dodirnite <b>Podijeli</b> (kvadrat sa
-              strelicom) → <b>Dodaj na početni ekran</b>.
-            </p>
-          </section>
-
-          <section class="card">
-            <h2>Jutro danas</h2>
-            <div class="tl" aria-hidden="true">
-              <div class="track"></div>
-              <div class="fill" id="tl-fill" style="width: 89%"></div>
-              <div class="dot" id="tl-dot" style="left: 50%"></div>
-            </div>
-            <div class="tl-labels">
-              <div><b id="r-zora">--:--</b><span>Zora</span></div>
-              <div class="mid">
-                <b id="tl-sabah">--:--</b><span>Sabah</span>
-              </div>
-              <div class="end">
-                <b id="r-izlazak">--:--</b><span>Izlazak</span>
-              </div>
-            </div>
-            <p class="note" id="tl-note">
-              Sabah može biti između zore i 10 minuta prije izlaska sunca.
-            </p>
-          </section>
-
-          <section class="card">
-            <h2>Promijeni sabah</h2>
-            <div class="stepper">
-              <button class="round" id="st-minus" aria-label="5 minuta ranije">
-                −
-              </button>
-              <div class="big-time">
-                <div class="v" id="st-time" aria-hidden="true">--:--</div>
-                <div class="c">po 5 min · dodirni za tačno vrijeme</div>
-                <input
-                  type="time"
-                  id="in-time"
-                  step="60"
-                  aria-label="Vrijeme sabaha"
-                />
-              </div>
-              <button class="round" id="st-plus" aria-label="5 minuta kasnije">
-                +
-              </button>
-            </div>
-
-            <span class="lbl">Važi</span>
-            <div class="seg quick">
-              <button data-days="0">Danas</button>
-              <button data-days="6">7 dana</button>
-              <button data-days="13">14 dana</button>
-              <button data-days="29">30 dana</button>
-            </div>
-            <p class="note" style="margin-top: 8px">
-              <span id="until-line"></span>
-              <button class="linkbtn" id="until-pick">Drugi datum</button>
-            </p>
-            <input
-              type="date"
-              class="field"
-              id="in-until"
-              aria-label="Važi do (uključujući)"
-              hidden
-            />
-
-            <button class="btn" id="save">Spremi na TV</button>
-            <button class="textbtn" id="reset">Vrati na automatski</button>
-          </section>
         </div>
-      </div>
 
-      <!-- ═══════════ RAMAZAN ═══════════ -->
-      <div class="pane" id="pane-ramazan">
-        <header class="hero night">
-          <svg class="pattern" aria-hidden="true">
-            <rect width="100%" height="100%" fill="url(#zvijezda)" />
-          </svg>
-          <svg
-            class="moon"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-          </svg>
-          <div class="top">
-            <div>
-              <div class="name">Ramazanski mod</div>
-              <div class="sub">Džemat Bičer · Ž. Stanica</div>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center">
-              <div class="pill" id="ram-pill">
-                <i></i><span id="ram-status">…</span>
-              </div>
-              <button class="icon-btn gear-btn" aria-label="Postavke">
-                <svg aria-hidden="true"><use href="#i-gear" /></svg>
-              </button>
-            </div>
-          </div>
-          <div class="ram-big" id="ram-big">…</div>
-          <div class="ram-sub" id="ram-sub"></div>
-          <div class="prog" id="ram-prog" hidden>
-            <div id="ram-prog-bar" style="width: 0%"></div>
-          </div>
-          <div class="range" id="ram-range" hidden>
-            <span id="ram-r-from"></span><span id="ram-r-left"></span
-            ><span id="ram-r-until"></span>
-          </div>
-        </header>
+        <!-- ═══════════ RAMAZAN ═══════════ -->
+        <div class="pane" id="pane-ramazan">
+            <header class="hero night">
+                <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zvijezda)" /></svg>
+                <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                <div class="top">
+                    <div><div class="name">Ramazanski mod</div><div class="sub">Džemat Bičer · Ž. Stanica</div></div>
+                    <div style="display:flex; gap:8px; align-items:center">
+                        <div class="pill" id="ram-pill"><i></i><span id="ram-status">…</span></div>
+                        <button class="icon-btn gear-btn" aria-label="Postavke"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
+                    </div>
+                </div>
+                <div class="ram-big" id="ram-big">…</div>
+                <div class="ram-sub" id="ram-sub"></div>
+                <div class="prog" id="ram-prog" hidden><div id="ram-prog-bar" style="width: 0%"></div></div>
+                <div class="range" id="ram-range" hidden><span id="ram-r-from"></span><span id="ram-r-left"></span><span id="ram-r-until"></span></div>
+            </header>
 
-        <div class="content">
-          <section class="tiles" aria-live="polite">
-            <div class="tile">
-              <div class="k" id="rt-k1">Sabah</div>
-              <div class="v" id="rt-sabah">--:--</div>
-              <div class="s" id="rt-sabah-sub"></div>
-            </div>
-            <div class="tile nightv">
-              <div class="k">Teravija</div>
-              <div class="v" id="rt-ter">--:--</div>
-              <div class="s" id="rt-ter-sub"></div>
-            </div>
-          </section>
-          <p class="warn" id="ram-warn" hidden></p>
+            <div class="content">
+                <section class="tiles" aria-live="polite">
+                    <div class="tile">
+                        <div class="k" id="rt-k1">Sabah</div>
+                        <div class="v" id="rt-sabah">--:--</div>
+                        <div class="s" id="rt-sabah-sub"></div>
+                    </div>
+                    <div class="tile nightv">
+                        <div class="k">Teravija</div>
+                        <div class="v" id="rt-ter">--:--</div>
+                        <div class="s" id="rt-ter-sub"></div>
+                    </div>
+                </section>
+                <p class="warn" id="ram-warn" hidden></p>
 
-          <section class="card">
-            <h2 style="margin-bottom: 4px">Postavke</h2>
-            <div class="row">
-              <div>
-                <div class="t">Sabah</div>
-                <div class="d">minuta nakon zore</div>
-              </div>
-              <div class="ctl">
-                <button
-                  class="round sm"
-                  data-step="-5"
-                  data-for="ram-sabah"
-                  aria-label="Sabah 5 minuta ranije"
-                >
-                  −
-                </button>
-                <label class="num"
-                  ><input
-                    type="number"
-                    id="ram-sabah"
-                    min="0"
-                    max="90"
-                    step="1"
-                    inputmode="numeric"
-                    value="15"
-                    aria-label="Sabah – minuta nakon zore"
-                  /><span>min</span></label
-                >
-                <button
-                  class="round sm"
-                  data-step="5"
-                  data-for="ram-sabah"
-                  aria-label="Sabah 5 minuta kasnije"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <div class="row">
-              <div>
-                <div class="t">Teravija</div>
-                <div class="d" id="ram-jacija-h">nakon akšama</div>
-              </div>
-              <div class="ctl">
-                <button
-                  class="round sm"
-                  data-step="-5"
-                  data-for="ram-jacija"
-                  aria-label="Teravija 5 minuta ranije"
-                >
-                  −
-                </button>
-                <label class="num"
-                  ><input
-                    type="number"
-                    id="ram-jacija"
-                    min="0"
-                    max="300"
-                    step="1"
-                    inputmode="numeric"
-                    value="120"
-                    aria-label="Teravija – minuta nakon akšama"
-                  /><span>min</span></label
-                >
-                <button
-                  class="round sm"
-                  data-step="5"
-                  data-for="ram-jacija"
-                  aria-label="Teravija 5 minuta kasnije"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <div class="two">
-              <label>Od<input type="date" class="field" id="ram-from" /></label>
-              <label
-                >Do (uključujući)<input
-                  type="date"
-                  class="field"
-                  id="ram-until"
-              /></label>
-            </div>
-            <p class="note" id="ram-dates-hint" style="margin-top: 8px"></p>
+                <section class="card">
+                    <h2 style="margin-bottom: 4px">Postavke</h2>
+                    <div class="row">
+                        <div><div class="t">Sabah</div><div class="d">minuta nakon zore</div></div>
+                        <div class="ctl">
+                            <button class="round sm" data-step="-5" data-for="ram-sabah" aria-label="Sabah 5 minuta ranije">−</button>
+                            <label class="num"><input type="number" id="ram-sabah" min="0" max="90" step="1" inputmode="numeric" value="15" aria-label="Sabah – minuta nakon zore"><span>min</span></label>
+                            <button class="round sm" data-step="5" data-for="ram-sabah" aria-label="Sabah 5 minuta kasnije">+</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div><div class="t">Teravija</div><div class="d" id="ram-jacija-h">nakon akšama</div></div>
+                        <div class="ctl">
+                            <button class="round sm" data-step="-5" data-for="ram-jacija" aria-label="Teravija 5 minuta ranije">−</button>
+                            <label class="num"><input type="number" id="ram-jacija" min="0" max="300" step="1" inputmode="numeric" value="120" aria-label="Teravija – minuta nakon akšama"><span>min</span></label>
+                            <button class="round sm" data-step="5" data-for="ram-jacija" aria-label="Teravija 5 minuta kasnije">+</button>
+                        </div>
+                    </div>
+                    <div class="two">
+                        <label>Od<input type="date" class="field" id="ram-from"></label>
+                        <label>Do (uključujući)<input type="date" class="field" id="ram-until"></label>
+                    </div>
+                    <p class="note" id="ram-dates-hint" style="margin-top: 8px"></p>
 
-            <button class="btn" id="ram-save">Uključi ramazanski mod</button>
-            <button class="textbtn" id="ram-off">
-              Isključi ramazanski mod
-            </button>
-          </section>
+                    <button class="btn" id="ram-save">Spremi ramazanski mod</button>
+                    <button class="textbtn" id="ram-off">Isključi ramazanski mod</button>
+                </section>
+            </div>
         </div>
-      </div>
 
-      <!-- ═══════════ OBAVIJESTI ═══════════ -->
-      <div class="pane" id="pane-obavijesti">
-        <header class="hero compact">
-          <svg class="pattern" aria-hidden="true">
-            <rect width="100%" height="100%" fill="url(#zvijezda)" />
-          </svg>
-          <div class="top">
-            <div>
-              <div class="name">Obavijesti</div>
-              <div class="sub">Prikazuju se na TV-u umjesto hadisa</div>
+        <!-- ═══════════ OBAVIJESTI ═══════════ -->
+        <div class="pane" id="pane-obavijesti">
+            <header class="hero compact">
+                <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zvijezda)" /></svg>
+                <div class="top">
+                    <div><div class="name">Obavijesti</div><div class="sub">Prikazuju se na TV-u umjesto hadisa</div></div>
+                    <button class="icon-btn gear-btn" aria-label="Postavke"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
+                </div>
+            </header>
+
+            <div class="content">
+                <section>
+                    <h2 style="margin-bottom: 8px">Ovako izgleda na TV-u</h2>
+                    <div class="tv"><div id="tv-prev"></div></div>
+                </section>
+
+                <section class="card" style="padding-bottom: 6px">
+                    <h2 style="margin-bottom: 0">Aktivne i zakazane</h2>
+                    <div id="ob-list"></div>
+                </section>
+
+                <section class="card">
+                    <h2>Nova obavijest</h2>
+                    <p class="note" style="margin-bottom: 6px">Brzi početak</p>
+                    <div class="tpl" id="tpl">
+                        <button data-text="Mukabela: svaki dan poslije podne-namaza">Mukabela</button>
+                        <button data-text="Dženaza-namaz [IME] klanja se danas u [VRIJEME] ispred džamije">Dženaza</button>
+                        <button data-text="Zajednički iftar u subotu poslije akšama – svi ste dobrodošli">Iftar</button>
+                        <button data-text="Predavanje poslije džume: [TEMA]">Predavanje</button>
+                    </div>
+                    <label for="ob-text" class="lbl" style="margin-top: 14px; margin-bottom: 4px">Tekst</label>
+                    <textarea id="ob-text" rows="3" maxlength="220" placeholder="npr. Mukabela: svaki dan poslije podne-namaza"></textarea>
+                    <div class="meta"><span>Tekst u [zagradama] zamijeni pravim podacima.</span><span><span id="ob-count">0</span>/220</span></div>
+
+                    <span class="lbl">Traje</span>
+                    <div class="seg" id="ob-dur">
+                        <button data-days="0">Danas</button>
+                        <button data-days="2">3 dana</button>
+                        <button data-days="6">7 dana</button>
+                        <button data-days="13">14 dana</button>
+                    </div>
+                    <p class="note" style="margin-top: 8px"><span id="ob-dur-line"></span> <button class="linkbtn" id="ob-dates-pick">Tačni datumi</button></p>
+                    <div class="two" id="ob-dates" hidden>
+                        <label>Od<input type="date" class="field" id="ob-from"></label>
+                        <label>Do (uključujući)<input type="date" class="field" id="ob-until"></label>
+                    </div>
+
+                    <button class="btn" id="ob-add">Objavi na TV-u</button>
+                </section>
             </div>
-            <button class="icon-btn gear-btn" aria-label="Postavke">
-              <svg aria-hidden="true"><use href="#i-gear" /></svg>
-            </button>
-          </div>
-        </header>
-
-        <div class="content">
-          <section>
-            <h2 style="margin-bottom: 8px">Ovako izgleda na TV-u</h2>
-            <div class="tv"><div id="tv-prev"></div></div>
-          </section>
-
-          <section class="card" style="padding-bottom: 6px">
-            <h2 style="margin-bottom: 0">Aktivne i zakazane</h2>
-            <div id="ob-list"></div>
-          </section>
-
-          <section class="card">
-            <h2>Nova obavijest</h2>
-            <p class="note" style="margin-bottom: 6px">Brzi početak</p>
-            <div class="tpl" id="tpl">
-              <button data-text="Mukabela: svaki dan poslije podne-namaza">
-                Mukabela
-              </button>
-              <button
-                data-text="Dženaza-namaz [IME] klanja se danas u [VRIJEME] ispred džamije"
-              >
-                Dženaza
-              </button>
-              <button
-                data-text="Zajednički iftar u subotu poslije akšama – svi ste dobrodošli"
-              >
-                Iftar
-              </button>
-              <button data-text="Predavanje poslije džume: [TEMA]">
-                Predavanje
-              </button>
-            </div>
-            <label
-              for="ob-text"
-              class="lbl"
-              style="margin-top: 14px; margin-bottom: 4px"
-              >Tekst</label
-            >
-            <textarea
-              id="ob-text"
-              rows="3"
-              maxlength="220"
-              placeholder="npr. Mukabela: svaki dan poslije podne-namaza"
-            ></textarea>
-            <div class="meta">
-              <span>Tekst u [zagradama] zamijeni pravim podacima.</span
-              ><span><span id="ob-count">0</span>/220</span>
-            </div>
-
-            <span class="lbl">Traje</span>
-            <div class="seg" id="ob-dur">
-              <button data-days="0">Danas</button>
-              <button data-days="2">3 dana</button>
-              <button data-days="6">7 dana</button>
-              <button data-days="13">14 dana</button>
-            </div>
-            <p class="note" style="margin-top: 8px">
-              <span id="ob-dur-line"></span>
-              <button class="linkbtn" id="ob-dates-pick">Tačni datumi</button>
-            </p>
-            <div class="two" id="ob-dates" hidden>
-              <label>Od<input type="date" class="field" id="ob-from" /></label>
-              <label
-                >Do (uključujući)<input type="date" class="field" id="ob-until"
-              /></label>
-            </div>
-
-            <button class="btn" id="ob-add">Objavi na TV-u</button>
-          </section>
         </div>
-      </div>
 
-      <!-- ═══════════ POSTAVKE ═══════════ -->
-      <div class="pane" id="pane-postavke">
-        <header class="hero compact">
-          <svg class="pattern" aria-hidden="true">
-            <rect width="100%" height="100%" fill="url(#zvijezda)" />
-          </svg>
-          <div class="top">
-            <div>
-              <div class="name">Postavke</div>
-              <div class="sub">Lozinka i administrator</div>
-            </div>
-            <button class="icon-btn gear-btn" aria-label="Zatvori postavke">
-              <svg aria-hidden="true"><use href="#i-gear" /></svg>
-            </button>
-          </div>
-        </header>
+        <!-- ═══════════ POSTAVKE ═══════════ -->
+        <div class="pane" id="pane-postavke">
+            <header class="hero compact">
+                <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zvijezda)" /></svg>
+                <div class="top">
+                    <div><div class="name">Postavke</div><div class="sub">Lozinka i administrator</div></div>
+                    <button class="icon-btn gear-btn" aria-label="Zatvori postavke"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
+                </div>
+            </header>
 
-        <div class="content">
-          <p
-            class="note"
-            id="test-note"
-            style="display: none; text-align: center"
-          >
-            U lokalnom testu lozinka nije potrebna.
-          </p>
-          <section class="card" id="pass-card">
-            <h2>Lozinka</h2>
-            <div id="pass-enter">
-              <input
-                type="password"
-                class="field"
-                id="in-pass"
-                placeholder="Unesite lozinku"
-                autocomplete="current-password"
-                aria-label="Lozinka"
-                style="margin-top: 0"
-              />
-              <p class="note" style="margin-top: 8px">
-                Lozinka se zapamti na ovom uređaju nakon prvog uspješnog
-                spremanja.
-              </p>
-            </div>
-            <div id="pass-saved" style="display: none">
-              <p class="note" style="font-size: 15px">
-                Lozinka je zapamćena na ovom uređaju.
-                <a href="#" id="pass-forget">Zaboravi</a>
-              </p>
-            </div>
-          </section>
+            <div class="content">
+                <p class="note" id="test-note" style="display:none; text-align:center">U lokalnom testu lozinka nije potrebna.</p>
+                <section class="card" id="pass-card">
+                    <h2>Lozinka</h2>
+                    <div id="pass-enter">
+                        <input type="password" class="field" id="in-pass" placeholder="Unesite lozinku" autocomplete="current-password" aria-label="Lozinka" style="margin-top: 0">
+                        <p class="note" style="margin-top: 8px">Lozinka se zapamti na ovom uređaju nakon prvog uspješnog spremanja.</p>
+                    </div>
+                    <div id="pass-saved" style="display:none">
+                        <p class="note" style="font-size: 15px">Lozinka je zapamćena na ovom uređaju. <a href="#" id="pass-forget">Zaboravi</a></p>
+                    </div>
+                </section>
 
-          <section class="card">
-            <details id="setup-box">
-              <summary>Postavi / promijeni lozinku (administrator)</summary>
-              <p>
-                Ovo se radi jednom. Unesite GitHub ključ (token) i izaberite
-                lozinku. Ključ se sprema <b>šifrovan</b> u repozitorij, a ostali
-                telefoni dalje trebaju samo lozinku.
-              </p>
-              <p>
-                Ključ napravite na
-                <a
-                  href="https://github.com/settings/personal-access-tokens/new"
-                  target="_blank"
-                  rel="noopener"
-                  >github.com → Fine-grained token</a
-                >: Repository access → samo <b>Bi-er</b>, Permissions →
-                <b>Contents: Read and write</b>.
-              </p>
-              <label class="f" for="in-token">GitHub ključ (token)</label>
-              <input
-                type="password"
-                class="field"
-                id="in-token"
-                placeholder="github_pat_…"
-                autocomplete="off"
-              />
-              <label class="f" for="in-newpass"
-                >Nova lozinka (najmanje 8 znakova)</label
-              >
-              <input
-                type="password"
-                class="field"
-                id="in-newpass"
-                autocomplete="new-password"
-              />
-              <label class="f" for="in-newpass2">Ponovite lozinku</label>
-              <input
-                type="password"
-                class="field"
-                id="in-newpass2"
-                autocomplete="new-password"
-              />
-              <button class="btn" id="setup-save">Spremi lozinku</button>
-            </details>
-          </section>
+                <section class="card">
+                    <details id="setup-box">
+                        <summary>Postavi / promijeni lozinku (administrator)</summary>
+                        <p>Ovo se radi jednom. Unesite GitHub ključ (token) i izaberite lozinku. Ključ se sprema
+                            <b>šifrovan</b> u repozitorij, a ostali telefoni dalje trebaju samo lozinku.</p>
+                        <p>Ključ napravite na
+                            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>:
+                            Repository access → samo <b>Bi-er</b>, Permissions → <b>Contents: Read and write</b>.</p>
+                        <label class="f" for="in-token">GitHub ključ (token)</label>
+                        <input type="password" class="field" id="in-token" placeholder="github_pat_…" autocomplete="off">
+                        <label class="f" for="in-newpass">Nova lozinka (najmanje 8 znakova)</label>
+                        <input type="password" class="field" id="in-newpass" autocomplete="new-password">
+                        <label class="f" for="in-newpass2">Ponovite lozinku</label>
+                        <input type="password" class="field" id="in-newpass2" autocomplete="new-password">
+                        <button class="btn" id="setup-save">Spremi lozinku</button>
+                    </details>
+                </section>
+            </div>
         </div>
-      </div>
 
-      <div id="msg" role="status"></div>
+        <div id="msg" role="status"></div>
     </div>
 
     <!-- Password prompt (shown when saving without a remembered password) -->
     <div id="pw-modal" class="modal" hidden>
-      <form class="card" id="pw-form">
-        <h2>Lozinka</h2>
-        <p class="note" style="margin-bottom: 10px">
-          Unesite lozinku džemata. Zapamtit će se na ovom uređaju.
-        </p>
-        <input
-          type="password"
-          class="field"
-          id="pw-input"
-          autocomplete="current-password"
-          aria-label="Lozinka"
-          required
-        />
-        <button class="btn" type="submit">Potvrdi</button>
-        <button class="textbtn" type="button" id="pw-cancel">Odustani</button>
-      </form>
+        <form class="card" id="pw-form">
+            <h2>Lozinka</h2>
+            <p class="note" style="margin-bottom: 10px">Unesite lozinku džemata. Zapamtit će se na ovom uređaju.</p>
+            <input type="password" class="field" id="pw-input" autocomplete="current-password" aria-label="Lozinka" required>
+            <button class="btn" type="submit">Potvrdi</button>
+            <button class="textbtn" type="button" id="pw-cancel">Odustani</button>
+        </form>
     </div>
 
     <nav class="tabbar" id="tabbar">
-      <button data-pane="sabah">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M17 18a5 5 0 0 0-10 0" />
-          <path d="M12 2v7" />
-          <path d="M4.2 10.2l1.4 1.4" />
-          <path d="M1 18h2" />
-          <path d="M21 18h2" />
-          <path d="M18.4 11.6l1.4-1.4" />
-          <path d="M23 22H1" />
-          <path d="M8 6l4-4 4 4" />
-        </svg>
-        <span>Sabah</span>
-      </button>
-      <button data-pane="ramazan">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-        </svg>
-        <span>Ramazan</span>
-      </button>
-      <button data-pane="obavijesti">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z" />
-          <path d="M16.5 8.5a5 5 0 0 1 0 7" />
-          <path d="M19.5 5.5a9 9 0 0 1 0 13" />
-        </svg>
-        <span>Obavijesti</span>
-        <i class="dot" id="ob-dot" hidden></i>
-      </button>
+        <button data-pane="sabah">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0" /><path d="M12 2v7" /><path d="M4.2 10.2l1.4 1.4" /><path d="M1 18h2" /><path d="M21 18h2" /><path d="M18.4 11.6l1.4-1.4" /><path d="M23 22H1" /><path d="M8 6l4-4 4 4" /></svg>
+            <span>Sabah</span>
+        </button>
+        <button data-pane="ramazan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            <span>Ramazan</span>
+        </button>
+        <button data-pane="obavijesti">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /><path d="M19.5 5.5a9 9 0 0 1 0 13" /></svg>
+            <span>Obavijesti</span>
+            <i class="dot" id="ob-dot" hidden></i>
+        </button>
     </nav>
 
     <script>
-      const OWNER = "h-suzanj",
-        REPO = "Bi-er",
-        PATH = "sabah.json",
-        BRANCH = "main";
-      // Local test mode: opened from this computer (localhost / file) → data stays in this browser, GitHub untouched
-      const LOCAL_TEST =
-        ["localhost", "127.0.0.1", ""].includes(location.hostname) ||
-        location.protocol === "file:";
-      const TEST_KEY = "sabah_test_json";
-      const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+        const OWNER = 'h-suzanj', REPO = 'Bi-er', PATH = 'sabah.json', BRANCH = 'main';
+        // Local test mode: opened from this computer (localhost / file) → data stays in this browser, GitHub untouched
+        const LOCAL_TEST = ['localhost', '127.0.0.1', ''].includes(location.hostname) || location.protocol === 'file:';
+        const TEST_KEY = 'sabah_test_json';
+        const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
 
-      const $ = (id) => document.getElementById(id);
-      const p2 = (n) => String(n).padStart(2, "0");
-      const toM = (s) => {
-        const [h, m] = s.split(":");
-        return +h * 60 + +m;
-      };
-      const toT = (m) => p2(Math.floor(m / 60)) + ":" + p2(m % 60);
-      const iso = (d) =>
-        d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
-      const todayISO = () => iso(new Date());
-      const fmtDate = (s) => {
-        const [y, m, d] = s.split("-");
-        return `${+d}.${+m}.${y}.`;
-      };
-      const MJ_GEN = [
-        "januara",
-        "februara",
-        "marta",
-        "aprila",
-        "maja",
-        "juna",
-        "jula",
-        "augusta",
-        "septembra",
-        "oktobra",
-        "novembra",
-        "decembra",
-      ];
-      const human = (s) => {
-        const [y, m, d] = s.split("-");
-        return `${+d}. ${MJ_GEN[+m - 1]}`;
-      }; // "20. decembra"
-      const daysBetween = (a, b) =>
-        Math.round(
-          (new Date(b + "T12:00") - new Date(a + "T12:00")) / 86400000,
-        );
-      const plusDays = (n) => {
-        const d = new Date();
-        d.setDate(d.getDate() + n);
-        return iso(d);
-      };
+        const $ = id => document.getElementById(id);
+        const p2 = n => String(n).padStart(2, '0');
+        const toM = s => { const [h, m] = s.split(':'); return +h * 60 + (+m); };
+        const toT = m => p2(Math.floor(m / 60)) + ':' + p2(m % 60);
+        const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+        const todayISO = () => iso(new Date());
+        const fmtDate = s => { const [y, m, d] = s.split('-'); return `${+d}.${+m}.${y}.`; };
+        const MJ_GEN = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'augusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
+        const human = s => { const [y, m, d] = s.split('-'); return `${+d}. ${MJ_GEN[+m - 1]}`; };      // "20. decembra"
+        const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 86400000);
+        const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 
-      let zora = null,
-        izlazak = null,
-        aksam = null,
-        autoSabah = null,
-        current = null;
+        let zora = null, izlazak = null, aksam = null, autoSabah = null, current = null;
 
-      let msgTimer = null;
-      function msg(text, kind) {
-        const el = $("msg");
-        el.textContent = text;
-        el.className = kind || "";
-        clearTimeout(msgTimer);
-        if (kind === "ok")
-          msgTimer = setTimeout(() => {
-            if (el.textContent === text) {
-              el.textContent = "";
-              el.className = "";
-            }
-          }, 5000);
-      }
-
-      // ── Tabs (bottom navigation) ── remembered in the address (#ramazan …) so reload keeps the tab
-      const PANES = ["sabah", "ramazan", "obavijesti", "postavke"];
-      function showPane(name, keepMsg) {
-        if (!PANES.includes(name)) name = "sabah";
-        PANES.forEach((n) => $("pane-" + n).classList.toggle("on", n === name));
-        document
-          .querySelectorAll("#tabbar button")
-          .forEach((b) => b.classList.toggle("on", b.dataset.pane === name));
-        document
-          .querySelectorAll(".gear-btn")
-          .forEach((g) => g.classList.toggle("on", name === "postavke"));
-        if (location.hash.slice(1) !== name)
-          history.replaceState(null, "", "#" + name);
-        if (!keepMsg) msg("");
-        window.scrollTo(0, 0);
-      }
-      document
-        .querySelectorAll("#tabbar button")
-        .forEach((b) =>
-          b.addEventListener("click", () => showPane(b.dataset.pane)),
-        );
-      let lastPane = "sabah";
-      document.querySelectorAll(".gear-btn").forEach((g) =>
-        g.addEventListener("click", () => {
-          const inSettings = $("pane-postavke").classList.contains("on");
-          if (!inSettings)
-            lastPane =
-              PANES.find((n) => $("pane-" + n).classList.contains("on")) ||
-              "sabah";
-          showPane(inSettings ? lastPane : "postavke");
-        }),
-      );
-      window.addEventListener("hashchange", () =>
-        showPane(location.hash.slice(1), true),
-      );
-      showPane(location.hash.slice(1), true);
-
-      // ── Password → token ──
-      // The GitHub token lives in sabah-key.json, encrypted (AES-GCM, key from the password via PBKDF2).
-      // Phones only need the password; it is remembered on the device after the first successful save.
-      const KEY_API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/sabah-key.json`;
-      const PASS_KEY = "sabah_admin_pass";
-      const ITER = 600000;
-      const enc = new TextEncoder(),
-        dec = new TextDecoder();
-      const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-      const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-      let cachedToken = null;
-
-      async function deriveKey(pass, salt, iter) {
-        const base = await crypto.subtle.importKey(
-          "raw",
-          enc.encode(pass),
-          "PBKDF2",
-          false,
-          ["deriveKey"],
-        );
-        return crypto.subtle.deriveKey(
-          { name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" },
-          base,
-          { name: "AES-GCM", length: 256 },
-          false,
-          ["encrypt", "decrypt"],
-        );
-      }
-      async function encryptToken(tok, pass) {
-        const salt = crypto.getRandomValues(new Uint8Array(16)),
-          iv = crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveKey(pass, salt, ITER);
-        const data = await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv },
-          key,
-          enc.encode(tok),
-        );
-        return {
-          v: 1,
-          iter: ITER,
-          salt: b64(salt),
-          iv: b64(iv),
-          data: b64(data),
-        };
-      }
-      async function decryptToken(blob, pass) {
-        const key = await deriveKey(pass, unb64(blob.salt), blob.iter);
-        try {
-          return dec.decode(
-            await crypto.subtle.decrypt(
-              { name: "AES-GCM", iv: unb64(blob.iv) },
-              key,
-              unb64(blob.data),
-            ),
-          );
-        } catch (e) {
-          throw new Error("Pogrešna lozinka.");
+        let msgTimer = null;
+        function msg(text, kind) {
+            const el = $('msg'); el.textContent = text; el.className = kind || '';
+            clearTimeout(msgTimer);
+            if (kind === 'ok') msgTimer = setTimeout(() => { if (el.textContent === text) { el.textContent = ''; el.className = ''; } }, 5000);
         }
-      }
 
-      const savedPass = () => {
-        try {
-          return localStorage.getItem(PASS_KEY) || "";
-        } catch (e) {
-          return "";
+        // ── Tabs (bottom navigation) ── remembered in the address (#ramazan …) so reload keeps the tab
+        const PANES = ['sabah', 'ramazan', 'obavijesti', 'postavke'];
+        function showPane(name, keepMsg) {
+            if (!PANES.includes(name)) name = 'sabah';
+            PANES.forEach(n => $('pane-' + n).classList.toggle('on', n === name));
+            document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.pane === name));
+            document.querySelectorAll('.gear-btn').forEach(g => g.classList.toggle('on', name === 'postavke'));
+            if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+            if (!keepMsg) msg('');
+            window.scrollTo(0, 0);
         }
-      };
-      function showPassState() {
-        const has = !!savedPass();
-        $("pass-enter").style.display = has ? "none" : "block";
-        $("pass-saved").style.display = has ? "block" : "none";
-      }
-      $("pass-forget").addEventListener("click", (e) => {
-        e.preventDefault();
-        try {
-          localStorage.removeItem(PASS_KEY);
-          localStorage.removeItem("sabah_admin_token");
-        } catch (x) {}
-        cachedToken = null;
-        $("in-pass").value = "";
-        showPassState();
-      });
-      try {
-        localStorage.removeItem("sabah_admin_token");
-      } catch (e) {} // old long token no longer kept
-      showPassState();
+        document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('click', () => showPane(b.dataset.pane)));
+        let lastPane = 'sabah';
+        document.querySelectorAll('.gear-btn').forEach(g => g.addEventListener('click', () => {
+            const inSettings = $('pane-postavke').classList.contains('on');
+            if (!inSettings) lastPane = PANES.find(n => $('pane-' + n).classList.contains('on')) || 'sabah';
+            showPane(inSettings ? lastPane : 'postavke');
+        }));
+        window.addEventListener('hashchange', () => showPane(location.hash.slice(1), true));
+        showPane(location.hash.slice(1), true);
 
-      // Small password dialog, used when saving without a remembered password
-      function askPassword() {
-        return new Promise((resolve) => {
-          const m = $("pw-modal"),
-            f = $("pw-form"),
-            inp = $("pw-input"),
-            cancel = $("pw-cancel");
-          inp.value = "";
-          m.hidden = false;
-          setTimeout(() => inp.focus(), 50);
-          const done = (v) => {
-            m.hidden = true;
-            f.onsubmit = cancel.onclick = null;
-            resolve(v);
-          };
-          f.onsubmit = (e) => {
+        // ── Password → token ──
+        // The GitHub token lives in sabah-key.json, encrypted (AES-GCM, key from the password via PBKDF2).
+        // Phones only need the password; it is remembered on the device after the first successful save.
+        const KEY_API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/sabah-key.json`;
+        const PASS_KEY = 'sabah_admin_pass';
+        const ITER = 600000;
+        const enc = new TextEncoder(), dec = new TextDecoder();
+        const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+        const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+        let cachedToken = null;
+
+        async function deriveKey(pass, salt, iter) {
+            const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
+                base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        }
+        async function encryptToken(tok, pass) {
+            const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveKey(pass, salt, ITER);
+            const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(tok));
+            return { v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), data: b64(data) };
+        }
+        async function decryptToken(blob, pass) {
+            const key = await deriveKey(pass, unb64(blob.salt), blob.iter);
+            try {
+                return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, key, unb64(blob.data)));
+            } catch (e) { throw new Error('Pogrešna lozinka.'); }
+        }
+
+        const savedPass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } };
+        function showPassState() {
+            const has = !!savedPass();
+            $('pass-enter').style.display = has ? 'none' : 'block';
+            $('pass-saved').style.display = has ? 'block' : 'none';
+        }
+        $('pass-forget').addEventListener('click', e => {
             e.preventDefault();
-            done(inp.value);
-          };
-          cancel.onclick = () => done("");
+            try { localStorage.removeItem(PASS_KEY); localStorage.removeItem('sabah_admin_token'); } catch (x) { }
+            cachedToken = null; $('in-pass').value = ''; showPassState();
         });
-      }
+        try { localStorage.removeItem('sabah_admin_token'); } catch (e) { } // old long token no longer kept
+        showPassState();
 
-      let pendingPass = "";
-      async function getToken() {
-        if (cachedToken) return cachedToken;
-        const r = await fetch(KEY_API + "?ref=" + BRANCH, {
-          headers: { Accept: "application/vnd.github.raw+json" },
-          cache: "no-store",
-        });
-        if (r.status === 404) {
-          showPane("postavke");
-          $("setup-box").open = true;
-          throw new Error(
-            "Lozinka još nije postavljena — administrator je postavlja ovdje.",
-          );
+        // Small password dialog, used when saving without a remembered password
+        function askPassword() {
+            return new Promise(resolve => {
+                const m = $('pw-modal'), f = $('pw-form'), inp = $('pw-input'), cancel = $('pw-cancel');
+                inp.value = ''; m.hidden = false; setTimeout(() => inp.focus(), 50);
+                const done = v => { m.hidden = true; f.onsubmit = cancel.onclick = null; resolve(v); };
+                f.onsubmit = e => { e.preventDefault(); done(inp.value); };
+                cancel.onclick = () => done('');
+            });
         }
-        if (!r.ok)
-          throw new Error("Ne mogu učitati ključ (GitHub " + r.status + ").");
-        const blob = await r.json();
-        const pass = savedPass() || $("in-pass").value || (await askPassword());
-        if (!pass) throw new Error("Unesite lozinku.");
-        let tok;
-        try {
-          tok = await decryptToken(blob, pass);
-        } catch (e) {
-          if (savedPass()) {
-            try {
-              localStorage.removeItem(PASS_KEY);
-            } catch (x) {}
-            showPassState();
-          }
-          throw e;
-        }
-        if (!savedPass()) pendingPass = pass;
-        cachedToken = tok;
-        return tok;
-      }
-      const rememberPass = () => {
-        const p = pendingPass || $("in-pass").value;
-        pendingPass = "";
-        if (p) {
-          try {
-            localStorage.setItem(PASS_KEY, p);
-          } catch (e) {}
-          $("in-pass").value = "";
-          showPassState();
-        }
-      };
 
-      async function putFile(api, tok, obj, commitMsg, merge) {
-        const headers = {
-          Authorization: "Bearer " + tok,
-          Accept: "application/vnd.github+json",
+        let pendingPass = '';
+        async function getToken() {
+            if (cachedToken) return cachedToken;
+            const r = await fetch(KEY_API + '?ref=' + BRANCH, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+            if (r.status === 404) {
+                showPane('postavke'); $('setup-box').open = true;
+                throw new Error('Lozinka još nije postavljena — administrator je postavlja ovdje.');
+            }
+            if (!r.ok) throw new Error('Ne mogu učitati ključ (GitHub ' + r.status + ').');
+            const blob = await r.json();
+            const pass = savedPass() || $('in-pass').value || await askPassword();
+            if (!pass) throw new Error('Unesite lozinku.');
+            let tok;
+            try { tok = await decryptToken(blob, pass); }
+            catch (e) { if (savedPass()) { try { localStorage.removeItem(PASS_KEY); } catch (x) { } showPassState(); } throw e; }
+            if (!savedPass()) pendingPass = pass;
+            cachedToken = tok;
+            return tok;
+        }
+        const rememberPass = () => {
+            const p = pendingPass || $('in-pass').value;
+            pendingPass = '';
+            if (p) { try { localStorage.setItem(PASS_KEY, p); } catch (e) { } $('in-pass').value = ''; showPassState(); }
         };
-        const g = await fetch(api + "?ref=" + BRANCH, {
-          headers,
-          cache: "no-store",
-        });
-        if (g.status === 401) {
-          cachedToken = null;
-          throw new Error(
-            "GitHub ključ nije ispravan ili je istekao — administrator treba postaviti novi.",
-          );
+
+        async function putFile(api, tok, obj, commitMsg, merge) {
+            const headers = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+            const g = await fetch(api + '?ref=' + BRANCH, { headers, cache: 'no-store' });
+            if (g.status === 401) { cachedToken = null; throw new Error('GitHub ključ nije ispravan ili je istekao — administrator treba postaviti novi.'); }
+            let sha;
+            if (g.ok) {
+                const j = await g.json();
+                sha = j.sha;
+                // Keep fields we are not changing (e.g. saving sabah must not erase the Ramazan settings)
+                if (merge && j.content) {
+                    try { obj = Object.assign(JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g, ''))))), obj); } catch (e) { }
+                }
+            }
+            else if (g.status !== 404) throw new Error('GitHub greška ' + g.status);
+            const body = {
+                message: commitMsg,
+                content: btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2) + '\n'))),
+                branch: BRANCH
+            };
+            if (sha) body.sha = sha;
+            const r = await fetch(api, { method: 'PUT', headers, body: JSON.stringify(body) });
+            if (r.status === 401 || r.status === 403) throw new Error('Ključ nema dozvolu za pisanje (Contents: Read and write).');
+            if (!r.ok) throw new Error('GitHub greška ' + r.status);
+            return obj;
         }
-        let sha;
-        if (g.ok) {
-          const j = await g.json();
-          sha = j.sha;
-          // Keep fields we are not changing (e.g. saving sabah must not erase the Ramazan settings)
-          if (merge && j.content) {
+
+        $('setup-save').addEventListener('click', async () => {
+            const tok = $('in-token').value.trim(), p1 = $('in-newpass').value, p2v = $('in-newpass2').value;
+            if (!tok) return msg('Unesite GitHub ključ (token).', 'err');
+            if (p1.length < 8) return msg('Lozinka mora imati najmanje 8 znakova.', 'err');
+            if (p1 !== p2v) return msg('Lozinke se ne podudaraju.', 'err');
+            $('setup-save').disabled = true; msg('Spremam lozinku…');
             try {
-              obj = Object.assign(
-                JSON.parse(
-                  decodeURIComponent(
-                    escape(atob(j.content.replace(/\s/g, ""))),
-                  ),
-                ),
-                obj,
-              );
-            } catch (e) {}
-          }
-        } else if (g.status !== 404)
-          throw new Error("GitHub greška " + g.status);
-        const body = {
-          message: commitMsg,
-          content: btoa(
-            unescape(encodeURIComponent(JSON.stringify(obj, null, 2) + "\n")),
-          ),
-          branch: BRANCH,
-        };
-        if (sha) body.sha = sha;
-        const r = await fetch(api, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(body),
+                await putFile(KEY_API, tok, await encryptToken(tok, p1), 'Sabah: nova lozinka');
+                try { localStorage.setItem(PASS_KEY, p1); } catch (e) { }
+                cachedToken = tok;
+                $('in-token').value = $('in-newpass').value = $('in-newpass2').value = '';
+                $('setup-box').open = false; showPassState();
+                msg('Lozinka postavljena. Na ostalim telefonima unesite samo lozinku.', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('setup-save').disabled = false;
         });
-        if (r.status === 401 || r.status === 403)
-          throw new Error(
-            "Ključ nema dozvolu za pisanje (Contents: Read and write).",
-          );
-        if (!r.ok) throw new Error("GitHub greška " + r.status);
-        return obj;
-      }
 
-      $("setup-save").addEventListener("click", async () => {
-        const tok = $("in-token").value.trim(),
-          p1 = $("in-newpass").value,
-          p2v = $("in-newpass2").value;
-        if (!tok) return msg("Unesite GitHub ključ (token).", "err");
-        if (p1.length < 8)
-          return msg("Lozinka mora imati najmanje 8 znakova.", "err");
-        if (p1 !== p2v) return msg("Lozinke se ne podudaraju.", "err");
-        $("setup-save").disabled = true;
-        msg("Spremam lozinku…");
-        try {
-          await putFile(
-            KEY_API,
-            tok,
-            await encryptToken(tok, p1),
-            "Sabah: nova lozinka",
-          );
-          try {
-            localStorage.setItem(PASS_KEY, p1);
-          } catch (e) {}
-          cachedToken = tok;
-          $("in-token").value =
-            $("in-newpass").value =
-            $("in-newpass2").value =
-              "";
-          $("setup-box").open = false;
-          showPassState();
-          msg(
-            "Lozinka postavljena. Na ostalim telefonima unesite samo lozinku.",
-            "ok",
-          );
-        } catch (e) {
-          msg(e.message, "err");
+        // ── Sabah form: stepper, timeline, "važi" buttons ──
+        function syncUntil() {
+            const u = $('in-until').value;
+            let match = false;
+            document.querySelectorAll('.quick button').forEach(b => {
+                const on = u === plusDays(+b.dataset.days); b.classList.toggle('on', on); if (on) match = true;
+            });
+            if (!match && u) $('in-until').hidden = false;
+            $('until-line').textContent = u ? (u === todayISO() ? 'Samo danas' : 'Do ' + human(u)) + ' — nakon toga opet automatski.' : 'Izaberite do kada važi.';
         }
-        $("setup-save").disabled = false;
-      });
+        document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => {
+            $('in-until').value = plusDays(+b.dataset.days); syncUntil();
+        }));
+        $('until-pick').addEventListener('click', () => { $('in-until').hidden = false; $('in-until').focus(); });
+        $('in-until').addEventListener('change', syncUntil);
+        $('in-until').value = plusDays(6);
 
-      // ── Sabah form: stepper, timeline, "važi" buttons ──
-      function syncUntil() {
-        const u = $("in-until").value;
-        let match = false;
-        document.querySelectorAll(".quick button").forEach((b) => {
-          const on = u === plusDays(+b.dataset.days);
-          b.classList.toggle("on", on);
-          if (on) match = true;
+        function renderTimeline() {
+            const t = $('in-time').value;
+            $('st-time').textContent = t || '--:--';
+            $('tl-sabah').textContent = t || '--:--';
+            if (!zora || !izlazak) return;
+            const z = toM(zora), iz = toM(izlazak), span = Math.max(1, iz - z);
+            const pct = m => Math.max(0, Math.min(100, (m - z) / span * 100));
+            $('tl-fill').style.width = pct(iz - 10) + '%';
+            if (t) $('tl-dot').style.left = pct(toM(t)) + '%';
+            $('tl-note').textContent = 'Sabah može biti između ' + zora + ' i ' + toT(iz - 10) + ' (10 min prije izlaska sunca).';
+        }
+        function stepTime(delta) {
+            const base = $('in-time').value || autoSabah;
+            if (!base) return;
+            let m = toM(base) + delta;
+            if (delta > 0) m = Math.ceil(m / 5) * 5; else m = Math.floor(m / 5) * 5;   // snap to 5-minute grid
+            if (zora) m = Math.max(m, toM(zora));
+            if (izlazak) m = Math.min(m, toM(izlazak) - 10);
+            $('in-time').value = toT(m); renderTimeline();
+        }
+        $('st-minus').addEventListener('click', () => stepTime(-5));
+        $('st-plus').addEventListener('click', () => stepTime(5));
+        $('in-time').addEventListener('input', renderTimeline);
+        $('in-time').addEventListener('click', () => { try { $('in-time').showPicker(); } catch (e) { } });
+
+        // Today's date + Hijri date in the header
+        {
+            const now = new Date();
+            const dani = ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota'];
+            const mj = ['januar', 'februar', 'mart', 'april', 'maj', 'juni', 'juli', 'august', 'septembar', 'oktobar', 'novembar', 'decembar'];
+            const hm = ['muharrem', 'safer', 'rebiul-evvel', 'rebiul-ahir', 'džumadel-ula', 'džumadel-uhra', 'redžeb', 'ša\'ban', 'ramazan', 'ševval', 'zul-ka\'de', 'zul-hidždže'];
+            let line = dani[now.getDay()] + ', ' + now.getDate() + '. ' + mj[now.getMonth()];
+            try {
+                const f = new Intl.DateTimeFormat('en-u-ca-islamic', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
+                const g = t => f.find(x => x.type === t).value;
+                line += ' · ' + parseInt(g('day')) + '. ' + hm[parseInt(g('month')) - 1] + ' ' + parseInt(g('year')) + '.';
+            } catch (e) { }
+            $('today-line').textContent = line;
+        }
+
+        // Same validity rule as the TV
+        function manualValid(m) {
+            if (!m || typeof m.time !== 'string' || !/^\d{2}:\d{2}$/.test(m.time)) return false;
+            if (!m.until || todayISO() > m.until) return false;
+            const t = toM(m.time);
+            if (zora && t < toM(zora)) return false;
+            if (izlazak && t > toM(izlazak) - 10) return false;
+            return true;
+        }
+
+        // ── Ramazanski mod (sabah.json → "ramazan": { from, until, sabah, jacija }) ──
+        const ramazanActive = r => !!(r && r.from && r.until && r.from <= todayISO() && todayISO() <= r.until);
+        const plus = (t, min) => toT((toM(t) + (+min)) % 1440);
+
+        function renderRamazan() {
+            const r = current && current.ramazan, t = todayISO();
+            const pill = $('ram-pill');
+            pill.className = 'pill';
+            $('ram-prog').hidden = $('ram-range').hidden = true;
+            if (r && ramazanActive(r)) {
+                const total = daysBetween(r.from, r.until) + 1, day = daysBetween(r.from, t) + 1, left = daysBetween(t, r.until);
+                pill.classList.add('on'); $('ram-status').textContent = 'Uključen';
+                $('ram-big').textContent = day + '. dan';
+                $('ram-sub').textContent = 'ramazanskog moda';
+                $('ram-prog').hidden = $('ram-range').hidden = false;
+                $('ram-prog-bar').style.width = Math.round(day / total * 100) + '%';
+                $('ram-r-from').textContent = human(r.from);
+                $('ram-r-left').textContent = left === 0 ? 'zadnji dan' : left === 1 ? 'još 1 dan' : 'još ' + left + ' dana';
+                $('ram-r-until').textContent = human(r.until);
+            } else if (r && r.from > t) {
+                const n = daysBetween(t, r.from);
+                pill.classList.add('soon'); $('ram-status').textContent = 'Zakazan';
+                $('ram-big').textContent = 'Za ' + n + (n === 1 ? ' dan' : ' dana');
+                $('ram-sub').textContent = 'uključuje se sam ' + human(r.from) + ', traje do ' + human(r.until) + '.';
+            } else {
+                $('ram-status').textContent = 'Isključen';
+                $('ram-big').textContent = 'Isključen';
+                $('ram-sub').textContent = r ? 'Zadnji je važio do ' + human(r.until) + '.' : 'Podesi minute i datume ispod pa spremi.';
+            }
+            ramPreview();
+        }
+
+        const hm = min => { min = +min; const h = Math.floor(min / 60), m = min % 60; return (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : ''); };
+        function ramPreview() {
+            const sm = $('ram-sabah').value, jm = $('ram-jacija').value;
+            const active = current && ramazanActive(current.ramazan);
+            $('rt-k1').textContent = active ? 'Sabah danas' : 'Sabah bi bio';
+            $('ram-jacija-h').textContent = jm === '' ? 'nakon akšama' : 'nakon akšama · ' + hm(jm);
+            if (!zora || !aksam || sm === '' || jm === '') return;
+            const sab = plus(zora, sm), ter = plus(aksam, jm);
+            $('rt-sabah').textContent = sab; $('rt-sabah-sub').textContent = 'zora ' + zora + ' + ' + (+sm) + ' min';
+            $('rt-ter').textContent = ter; $('rt-ter-sub').textContent = 'akšam ' + aksam + ' + ' + hm(jm);
+            const tooLate = izlazak && toM(sab) > toM(izlazak) - 10;
+            $('ram-warn').hidden = !tooLate;
+            if (tooLate) $('ram-warn').textContent = 'Sabah bi bio prekasno — mora biti najmanje 10 min prije izlaska sunca (' + izlazak + ').';
+        }
+        $('ram-sabah').addEventListener('input', ramPreview);
+        $('ram-jacija').addEventListener('input', ramPreview);
+        document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+            const inp = $(b.dataset.for), step = +b.dataset.step;
+            let v = (+inp.value || 0) + step;
+            v = step > 0 ? Math.ceil(v / 5) * 5 : Math.floor(v / 5) * 5;
+            inp.value = Math.max(+inp.min, Math.min(+inp.max, v));
+            ramPreview();
+        }));
+
+        // Rough Ramazan dates from the Hijri calendar, only to prefill — the user confirms them
+        function estimateRamazan() {
+            try {
+                const f = new Intl.DateTimeFormat('en-u-ca-islamic', { month: 'numeric' });
+                const mon = d => parseInt(f.formatToParts(d).find(x => x.type === 'month').value);
+                const d = new Date(); d.setHours(12, 0, 0, 0);
+                let n = 0;
+                while (mon(d) !== 9 && n++ < 400) d.setDate(d.getDate() + 1);
+                if (mon(d) !== 9) return null;
+                const from = iso(d);
+                while (mon(d) === 9) d.setDate(d.getDate() + 1);
+                d.setDate(d.getDate() - 1);
+                return { from, until: iso(d) };
+            } catch (e) { return null; }
+        }
+
+        function fillRamazanForm() {
+            const r = current && current.ramazan;
+            if (r && r.until >= todayISO()) {
+                $('ram-from').value = r.from; $('ram-until').value = r.until;
+                $('ram-sabah').value = r.sabah; $('ram-jacija').value = r.jacija;
+                $('ram-dates-hint').textContent = '';
+            } else {
+                const e = estimateRamazan();
+                if (e) {
+                    $('ram-from').value = e.from; $('ram-until').value = e.until;
+                    $('ram-dates-hint').textContent = 'Datumi su procjena po kalendaru — provjerite ih (npr. u takvimu) prije spremanja.';
+                }
+            }
+        }
+
+        function renderStatus() {
+            renderRamazan();
+            if (current && manualValid(current)) {
+                $('cur-time').textContent = current.time;
+                $('cur-badge').textContent = 'Ručno'; $('cur-badge').className = 'chip manual';
+                $('cur-sub').textContent = current.until === todayISO() ? 'Ručno, samo danas.' : 'Ručno do ' + human(current.until) + ', nakon toga automatski.';
+            } else if (current && ramazanActive(current.ramazan) && zora) {
+                $('cur-time').textContent = plus(zora, current.ramazan.sabah);
+                $('cur-badge').textContent = 'Ramazan'; $('cur-badge').className = 'chip ram';
+                $('cur-sub').textContent = 'Zora + ' + current.ramazan.sabah + ' min' + (aksam ? ' · teravija ' + plus(aksam, current.ramazan.jacija) : '') + '.';
+            } else {
+                $('cur-time').textContent = autoSabah || '--:--';
+                $('cur-badge').textContent = 'Automatski'; $('cur-badge').className = 'chip';
+                $('cur-sub').textContent = current && current.time && current.until && current.until < todayISO()
+                    ? 'Ručno vrijeme ' + current.time + ' je isteklo ' + human(current.until) + '.'
+                    : '';
+            }
+        }
+
+        // ── Vaktija (vaktija.ba, lokacija 44 = Kakanj) ──
+        // Robust like the TV: timeout, clear error reason, last good day remembered, automatic retries.
+        const VAKTIJA_URL = 'https://api.vaktija.ba/vaktija/v1/44';
+        const VAK_CACHE = 'sabah_vaktija_cache';
+        const RETRY_S = [20, 60, 180, 600];          // seconds between retries after a failure
+        let vakRetry = 0, vakTimer = null, vakFromCache = false, vakFailed = false;
+
+        function applyVakat(t) {
+            zora = t[0]; izlazak = t[1]; aksam = t[4]; // API: [zora, izlazak, podne, ikindija, aksam, jacija]
+            autoSabah = toT(Math.round((toM(izlazak) - 37) / 15) * 15);
+            $('r-zora').textContent = zora; $('r-izlazak').textContent = izlazak;
+            if (!$('in-time').value) $('in-time').value = autoSabah;
+            renderTimeline();
+        }
+
+        async function fetchVakat() {
+            const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+            let r;
+            try { r = await fetch(VAKTIJA_URL, { signal: ctl.signal, cache: 'no-store' }); }
+            catch (e) {
+                throw new Error(e.name === 'AbortError' ? 'vaktija.ba ne odgovara (čekao 8 s)'
+                    : navigator.onLine === false ? 'telefon nije spojen na internet'
+                    : 'nema veze sa vaktija.ba (mreža ili blokada)');
+            }
+            finally { clearTimeout(to); }
+            if (!r.ok) throw new Error('vaktija.ba je vratila grešku ' + r.status);
+            let d;
+            try { d = await r.json(); } catch (e) { throw new Error('vaktija.ba je vratila neispravan odgovor'); }
+            const ok = d && Array.isArray(d.vakat) && d.vakat.length >= 6 && d.vakat.every(x => /^\d{1,2}:\d{2}$/.test(String(x).trim()));
+            if (!ok) throw new Error('vaktija.ba je promijenila format odgovora');
+            return d.vakat.map(s => { const [h, m] = String(s).trim().split(':'); return p2(+h) + ':' + p2(+m); });
+        }
+
+        async function loadVaktija() {
+            clearTimeout(vakTimer);
+            try {
+                const t = await fetchVakat();
+                try { localStorage.setItem(VAK_CACHE, JSON.stringify({ date: todayISO(), t })); } catch (e) { }
+                applyVakat(t);
+                vakRetry = 0;
+                $('vak-src').textContent = 'Vremena: vaktija.ba, Kakanj · danas';
+                $('vak-src').className = 'src';
+                if (vakFailed) { vakFailed = vakFromCache = false; msg('Vaktija ponovo učitana sa vaktija.ba.', 'ok'); renderStatus(); }
+                return true;
+            } catch (err) {
+                let c = null;
+                try { c = JSON.parse(localStorage.getItem(VAK_CACHE)); } catch (e) { }
+                vakFailed = true;
+                const delay = RETRY_S[Math.min(vakRetry++, RETRY_S.length - 1)];
+                vakTimer = setTimeout(loadVaktija, delay * 1000);
+                if (c && Array.isArray(c.t) && c.t.length >= 6) {
+                    vakFromCache = true;
+                    applyVakat(c.t);
+                    const today = c.date === todayISO();
+                    $('vak-src').textContent = 'Vremena iz memorije telefona (' + (today ? 'današnja' : 'od ' + human(c.date)) + ') — ' + err.message + '.';
+                    $('vak-src').className = today ? 'src' : 'src stale';
+                    if (!today) msg('vaktija.ba ne odgovara — prikazujem vremena od ' + human(c.date) + '. Pokušavam ponovo.', 'warn');
+                } else {
+                    $('vak-src').textContent = '';
+                    msg('Ne mogu učitati vaktiju: ' + err.message + '. Pokušavam ponovo za ' + (delay < 60 ? delay + ' s' : Math.round(delay / 60) + ' min') + '.', 'err');
+                }
+                renderStatus();
+                return false;
+            }
+        }
+        // Try again as soon as the phone is back online or the app is reopened
+        window.addEventListener('online', () => { if (vakFailed) loadVaktija(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && vakFailed) loadVaktija();
         });
-        if (!match && u) $("in-until").hidden = false;
-        $("until-line").textContent = u
-          ? (u === todayISO() ? "Samo danas" : "Do " + human(u)) +
-            " — nakon toga opet automatski."
-          : "Izaberite do kada važi.";
-      }
-      document.querySelectorAll(".quick button").forEach((b) =>
-        b.addEventListener("click", () => {
-          $("in-until").value = plusDays(+b.dataset.days);
-          syncUntil();
-        }),
-      );
-      $("until-pick").addEventListener("click", () => {
-        $("in-until").hidden = false;
-        $("in-until").focus();
-      });
-      $("in-until").addEventListener("change", syncUntil);
-      $("in-until").value = plusDays(6);
 
-      function renderTimeline() {
-        const t = $("in-time").value;
-        $("st-time").textContent = t || "--:--";
-        $("tl-sabah").textContent = t || "--:--";
-        if (!zora || !izlazak) return;
-        const z = toM(zora),
-          iz = toM(izlazak),
-          span = Math.max(1, iz - z);
-        const pct = (m) => Math.max(0, Math.min(100, ((m - z) / span) * 100));
-        $("tl-fill").style.width = pct(iz - 10) + "%";
-        if (t) $("tl-dot").style.left = pct(toM(t)) + "%";
-        $("tl-note").textContent =
-          "Sabah može biti između " +
-          zora +
-          " i " +
-          toT(iz - 10) +
-          " (10 min prije izlaska sunca).";
-      }
-      function stepTime(delta) {
-        const base = $("in-time").value || autoSabah;
-        if (!base) return;
-        let m = toM(base) + delta;
-        if (delta > 0) m = Math.ceil(m / 5) * 5;
-        else m = Math.floor(m / 5) * 5; // snap to 5-minute grid
-        if (zora) m = Math.max(m, toM(zora));
-        if (izlazak) m = Math.min(m, toM(izlazak) - 10);
-        $("in-time").value = toT(m);
-        renderTimeline();
-      }
-      $("st-minus").addEventListener("click", () => stepTime(-5));
-      $("st-plus").addEventListener("click", () => stepTime(5));
-      $("in-time").addEventListener("input", renderTimeline);
-      $("in-time").addEventListener("click", () => {
-        try {
-          $("in-time").showPicker();
-        } catch (e) {}
-      });
-
-      // Today's date + Hijri date in the header
-      {
-        const now = new Date();
-        const dani = [
-          "Nedjelja",
-          "Ponedjeljak",
-          "Utorak",
-          "Srijeda",
-          "Četvrtak",
-          "Petak",
-          "Subota",
-        ];
-        const mj = [
-          "januar",
-          "februar",
-          "mart",
-          "april",
-          "maj",
-          "juni",
-          "juli",
-          "august",
-          "septembar",
-          "oktobar",
-          "novembar",
-          "decembar",
-        ];
-        const hm = [
-          "muharrem",
-          "safer",
-          "rebiul-evvel",
-          "rebiul-ahir",
-          "džumadel-ula",
-          "džumadel-uhra",
-          "redžeb",
-          "ša'ban",
-          "ramazan",
-          "ševval",
-          "zul-ka'de",
-          "zul-hidždže",
-        ];
-        let line =
-          dani[now.getDay()] + ", " + now.getDate() + ". " + mj[now.getMonth()];
-        try {
-          const f = new Intl.DateTimeFormat("en-u-ca-islamic", {
-            day: "numeric",
-            month: "numeric",
-            year: "numeric",
-          }).formatToParts(now);
-          const g = (t) => f.find((x) => x.type === t).value;
-          line +=
-            " · " +
-            parseInt(g("day")) +
-            ". " +
-            hm[parseInt(g("month")) - 1] +
-            " " +
-            parseInt(g("year")) +
-            ".";
-        } catch (e) {}
-        $("today-line").textContent = line;
-      }
-
-      // Same validity rule as the TV
-      function manualValid(m) {
-        if (!m || typeof m.time !== "string" || !/^\d{2}:\d{2}$/.test(m.time))
-          return false;
-        if (!m.until || todayISO() > m.until) return false;
-        const t = toM(m.time);
-        if (zora && t < toM(zora)) return false;
-        if (izlazak && t > toM(izlazak) - 10) return false;
-        return true;
-      }
-
-      // ── Ramazanski mod (sabah.json → "ramazan": { from, until, sabah, jacija }) ──
-      const ramazanActive = (r) =>
-        !!(
-          r &&
-          r.from &&
-          r.until &&
-          r.from <= todayISO() &&
-          todayISO() <= r.until
-        );
-      const plus = (t, min) => toT((toM(t) + +min) % 1440);
-
-      function renderRamazan() {
-        const r = current && current.ramazan,
-          t = todayISO();
-        const pill = $("ram-pill");
-        pill.className = "pill";
-        $("ram-prog").hidden = $("ram-range").hidden = true;
-        if (r && ramazanActive(r)) {
-          const total = daysBetween(r.from, r.until) + 1,
-            day = daysBetween(r.from, t) + 1,
-            left = daysBetween(t, r.until);
-          pill.classList.add("on");
-          $("ram-status").textContent = "Uključen";
-          $("ram-big").textContent = day + ". dan";
-          $("ram-sub").textContent = "ramazanskog moda";
-          $("ram-prog").hidden = $("ram-range").hidden = false;
-          $("ram-prog-bar").style.width = Math.round((day / total) * 100) + "%";
-          $("ram-r-from").textContent = human(r.from);
-          $("ram-r-left").textContent =
-            left === 0
-              ? "zadnji dan"
-              : left === 1
-                ? "još 1 dan"
-                : "još " + left + " dana";
-          $("ram-r-until").textContent = human(r.until);
-        } else if (r && r.from > t) {
-          const n = daysBetween(t, r.from);
-          pill.classList.add("soon");
-          $("ram-status").textContent = "Zakazan";
-          $("ram-big").textContent = "Za " + n + (n === 1 ? " dan" : " dana");
-          $("ram-sub").textContent =
-            "uključuje se sam " +
-            human(r.from) +
-            ", traje do " +
-            human(r.until) +
-            ".";
-        } else {
-          $("ram-status").textContent = "Isključen";
-          $("ram-big").textContent = "Isključen";
-          $("ram-sub").textContent = r
-            ? "Zadnji je važio do " + human(r.until) + "."
-            : "Podesi minute i datume ispod pa spremi.";
-        }
-        ramPreview();
-      }
-
-      const hm = (min) => {
-        min = +min;
-        const h = Math.floor(min / 60),
-          m = min % 60;
-        return (
-          (h ? h + " h" : "") +
-          (h && m ? " " : "") +
-          (m || !h ? m + " min" : "")
-        );
-      };
-      function ramPreview() {
-        const sm = $("ram-sabah").value,
-          jm = $("ram-jacija").value;
-        const active = current && ramazanActive(current.ramazan);
-        $("rt-k1").textContent = active ? "Sabah danas" : "Sabah bi bio";
-        $("ram-jacija-h").textContent =
-          jm === "" ? "nakon akšama" : "nakon akšama · " + hm(jm);
-        if (!zora || !aksam || sm === "" || jm === "") return;
-        const sab = plus(zora, sm),
-          ter = plus(aksam, jm);
-        $("rt-sabah").textContent = sab;
-        $("rt-sabah-sub").textContent = "zora " + zora + " + " + +sm + " min";
-        $("rt-ter").textContent = ter;
-        $("rt-ter-sub").textContent = "akšam " + aksam + " + " + hm(jm);
-        const tooLate = izlazak && toM(sab) > toM(izlazak) - 10;
-        $("ram-warn").hidden = !tooLate;
-        if (tooLate)
-          $("ram-warn").textContent =
-            "Sabah bi bio prekasno — mora biti najmanje 10 min prije izlaska sunca (" +
-            izlazak +
-            ").";
-      }
-      $("ram-sabah").addEventListener("input", ramPreview);
-      $("ram-jacija").addEventListener("input", ramPreview);
-      document.querySelectorAll("[data-step]").forEach((b) =>
-        b.addEventListener("click", () => {
-          const inp = $(b.dataset.for),
-            step = +b.dataset.step;
-          let v = (+inp.value || 0) + step;
-          v = step > 0 ? Math.ceil(v / 5) * 5 : Math.floor(v / 5) * 5;
-          inp.value = Math.max(+inp.min, Math.min(+inp.max, v));
-          ramPreview();
-        }),
-      );
-
-      // Rough Ramazan dates from the Hijri calendar, only to prefill — the user confirms them
-      function estimateRamazan() {
-        try {
-          const f = new Intl.DateTimeFormat("en-u-ca-islamic", {
-            month: "numeric",
-          });
-          const mon = (d) =>
-            parseInt(f.formatToParts(d).find((x) => x.type === "month").value);
-          const d = new Date();
-          d.setHours(12, 0, 0, 0);
-          let n = 0;
-          while (mon(d) !== 9 && n++ < 400) d.setDate(d.getDate() + 1);
-          if (mon(d) !== 9) return null;
-          const from = iso(d);
-          while (mon(d) === 9) d.setDate(d.getDate() + 1);
-          d.setDate(d.getDate() - 1);
-          return { from, until: iso(d) };
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function fillRamazanForm() {
-        const r = current && current.ramazan;
-        if (r && r.until >= todayISO()) {
-          $("ram-from").value = r.from;
-          $("ram-until").value = r.until;
-          $("ram-sabah").value = r.sabah;
-          $("ram-jacija").value = r.jacija;
-          $("ram-dates-hint").textContent = "";
-        } else {
-          const e = estimateRamazan();
-          if (e) {
-            $("ram-from").value = e.from;
-            $("ram-until").value = e.until;
-            $("ram-dates-hint").textContent =
-              "Datumi su procjena po kalendaru — provjerite ih (npr. u takvimu) prije spremanja.";
-          }
-        }
-      }
-
-      function renderStatus() {
-        renderRamazan();
-        if (current && manualValid(current)) {
-          $("cur-time").textContent = current.time;
-          $("cur-badge").textContent = "Ručno";
-          $("cur-badge").className = "chip manual";
-          $("cur-sub").textContent =
-            current.until === todayISO()
-              ? "Ručno, samo danas."
-              : "Ručno do " + human(current.until) + ", nakon toga automatski.";
-        } else if (current && ramazanActive(current.ramazan) && zora) {
-          $("cur-time").textContent = plus(zora, current.ramazan.sabah);
-          $("cur-badge").textContent = "Ramazan";
-          $("cur-badge").className = "chip ram";
-          $("cur-sub").textContent =
-            "Zora + " +
-            current.ramazan.sabah +
-            " min" +
-            (aksam
-              ? " · teravija " + plus(aksam, current.ramazan.jacija)
-              : "") +
-            ".";
-        } else {
-          $("cur-time").textContent = autoSabah || "--:--";
-          $("cur-badge").textContent = "Automatski";
-          $("cur-badge").className = "chip";
-          $("cur-sub").textContent =
-            current &&
-            current.time &&
-            current.until &&
-            current.until < todayISO()
-              ? "Ručno vrijeme " +
-                current.time +
-                " je isteklo " +
-                human(current.until) +
-                "."
-              : "";
-        }
-      }
-
-      async function loadVaktija() {
-        try {
-          const r = await fetch("https://api.vaktija.ba/vaktija/v1/44");
-          const d = await r.json();
-          const t = d.vakat.map((s) => {
-            const [h, m] = s.split(":");
-            return p2(+h) + ":" + p2(+(m || 0));
-          });
-          zora = t[0];
-          izlazak = t[1];
-          aksam = t[4]; // API: [zora, izlazak, podne, ikindija, aksam, jacija]
-          autoSabah = toT(Math.round((toM(izlazak) - 37) / 15) * 15);
-          $("r-zora").textContent = zora;
-          $("r-izlazak").textContent = izlazak;
-          if (!$("in-time").value) $("in-time").value = autoSabah;
-          renderTimeline();
-        } catch (e) {
-          msg("Ne mogu učitati vaktiju sa vaktija.ba.", "err");
-        }
-      }
-
-      if (LOCAL_TEST) {
-        $("test-banner").style.display = "block";
-        $("pass-card").style.display = "none";
-        $("setup-box").parentElement.style.display = "none";
-        $("test-note").style.display = "block";
-      }
-
-      async function loadCurrent() {
         if (LOCAL_TEST) {
-          try {
-            current = JSON.parse(localStorage.getItem(TEST_KEY));
-          } catch (e) {}
-          if (current && current.time && manualValid(current)) {
-            $("in-time").value = current.time;
-            $("in-until").value = current.until;
-          }
-          return;
+            $('test-banner').style.display = 'block';
+            $('pass-card').style.display = 'none';
+            $('setup-box').parentElement.style.display = 'none';
+            $('test-note').style.display = 'block';
         }
-        try {
-          const r = await fetch(API + "?ref=" + BRANCH, {
-            headers: { Accept: "application/vnd.github.raw+json" },
-            cache: "no-store",
-          });
-          if (r.ok) current = await r.json();
-        } catch (e) {}
-        if (current && current.time && manualValid(current)) {
-          $("in-time").value = current.time;
-          $("in-until").value = current.until;
+
+        async function loadCurrent() {
+            if (LOCAL_TEST) {
+                try { current = JSON.parse(localStorage.getItem(TEST_KEY)); } catch (e) { }
+                if (current && current.time && manualValid(current)) { $('in-time').value = current.time; $('in-until').value = current.until; }
+                return;
+            }
+            try {
+                const r = await fetch(API + '?ref=' + BRANCH, {
+                    headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store'
+                });
+                if (r.ok) current = await r.json();
+            } catch (e) { }
+            if (current && current.time && manualValid(current)) {
+                $('in-time').value = current.time; $('in-until').value = current.until;
+            }
         }
-      }
 
-      async function writeFile(obj, commitMsg) {
-        if (LOCAL_TEST) {
-          let old = {};
-          try {
-            old = JSON.parse(localStorage.getItem(TEST_KEY)) || {};
-          } catch (e) {}
-          current = Object.assign(old, obj);
-          localStorage.setItem(TEST_KEY, JSON.stringify(current));
-          console.log("[TEST] " + commitMsg, current);
-          renderStatus();
-          return;
+        async function writeFile(obj, commitMsg) {
+            if (LOCAL_TEST) {
+                let old = {};
+                try { old = JSON.parse(localStorage.getItem(TEST_KEY)) || {}; } catch (e) { }
+                current = Object.assign(old, obj);
+                localStorage.setItem(TEST_KEY, JSON.stringify(current));
+                console.log('[TEST] ' + commitMsg, current);
+                renderStatus();
+                return;
+            }
+            const tok = await getToken();
+            current = await putFile(API, tok, obj, commitMsg, true);
+            rememberPass();
+            renderStatus();
         }
-        const tok = await getToken();
-        current = await putFile(API, tok, obj, commitMsg, true);
-        rememberPass();
-        renderStatus();
-      }
 
-      $("save").addEventListener("click", async () => {
-        const time = $("in-time").value,
-          until = $("in-until").value;
-        if (!/^\d{2}:\d{2}$/.test(time))
-          return msg("Unesite vrijeme sabaha.", "err");
-        if (!until) return msg("Unesite datum do kada važi.", "err");
-        if (until < todayISO())
-          return msg("Datum ne može biti u prošlosti.", "err");
-        if (zora && toM(time) < toM(zora))
-          return msg("Sabah ne može biti prije zore (" + zora + ").", "err");
-        if (izlazak && toM(time) > toM(izlazak) - 10)
-          return msg(
-            "Sabah mora biti najmanje 10 min prije izlaska sunca (" +
-              izlazak +
-              ").",
-            "err",
-          );
+        $('save').addEventListener('click', async () => {
+            const time = $('in-time').value, until = $('in-until').value;
+            if (!/^\d{2}:\d{2}$/.test(time)) return msg('Unesite vrijeme sabaha.', 'err');
+            if (!until) return msg('Unesite datum do kada važi.', 'err');
+            if (until < todayISO()) return msg('Datum ne može biti u prošlosti.', 'err');
+            if (zora && toM(time) < toM(zora)) return msg('Sabah ne može biti prije zore (' + zora + ').', 'err');
+            if (izlazak && toM(time) > toM(izlazak) - 10) return msg('Sabah mora biti najmanje 10 min prije izlaska sunca (' + izlazak + ').', 'err');
 
-        $("save").disabled = true;
-        msg("Spremam…");
-        try {
-          await writeFile(
-            { time, until, updated: new Date().toISOString() },
-            `Sabah ${time} do ${until}`,
-          );
-          msg(
-            "Spremljeno" +
-              (LOCAL_TEST ? "." : ". TV preuzima u roku od ~10 minuta."),
-            "ok",
-          );
-        } catch (e) {
-          msg(e.message, "err");
-        }
-        $("save").disabled = false;
-      });
-
-      $("reset").addEventListener("click", async () => {
-        $("reset").disabled = true;
-        msg("Spremam…");
-        try {
-          await writeFile(
-            { time: null, until: null, updated: new Date().toISOString() },
-            "Sabah: automatski",
-          );
-          $("in-time").value = autoSabah || "";
-          renderTimeline();
-          msg("Vraćeno na automatski.", "ok");
-        } catch (e) {
-          msg(e.message, "err");
-        }
-        $("reset").disabled = false;
-      });
-
-      $("ram-save").addEventListener("click", async () => {
-        const from = $("ram-from").value,
-          until = $("ram-until").value;
-        const sabah = $("ram-sabah").value,
-          jacija = $("ram-jacija").value;
-        if (!from || !until) return msg("Unesite datume od i do.", "err");
-        if (until < from)
-          return msg('Datum "do" mora biti poslije datuma "od".', "err");
-        if (until < todayISO())
-          return msg('Datum "do" ne može biti u prošlosti.', "err");
-        if (!/^\d+$/.test(sabah) || +sabah > 90)
-          return msg("Sabah: unesite minute nakon zore (0–90).", "err");
-        if (!/^\d+$/.test(jacija) || +jacija > 300)
-          return msg("Jacija: unesite minute nakon akšama (0–300).", "err");
-        if (zora && izlazak && toM(plus(zora, sabah)) > toM(izlazak) - 10)
-          return msg(
-            "Sabah bi bio prekasno — smanjite minute nakon zore.",
-            "err",
-          );
-
-        $("ram-save").disabled = true;
-        msg("Spremam…");
-        try {
-          const ramazan = { from, until, sabah: +sabah, jacija: +jacija };
-          await writeFile(
-            { ramazan, updated: new Date().toISOString() },
-            `Ramazanski mod ${from} – ${until} (sabah +${sabah} min, jacija +${jacija} min)`,
-          );
-          $("ram-dates-hint").textContent = "";
-          msg(
-            ramazanActive(ramazan)
-              ? "Ramazanski mod uključen." +
-                  (LOCAL_TEST ? "" : " TV preuzima u roku od ~10 minuta.")
-              : "Ramazanski mod spremljen — uključit će se sam " +
-                  human(from) +
-                  ".",
-            "ok",
-          );
-        } catch (e) {
-          msg(e.message, "err");
-        }
-        $("ram-save").disabled = false;
-      });
-
-      $("ram-off").addEventListener("click", async () => {
-        if (!current || !current.ramazan)
-          return msg("Ramazanski mod već je isključen.", "ok");
-        $("ram-off").disabled = true;
-        msg("Spremam…");
-        try {
-          await writeFile(
-            { ramazan: null, updated: new Date().toISOString() },
-            "Ramazanski mod isključen",
-          );
-          msg("Ramazanski mod isključen.", "ok");
-        } catch (e) {
-          msg(e.message, "err");
-        }
-        $("ram-off").disabled = false;
-      });
-
-      // ── Obavijesti (sabah.json → "obavijesti": [{ text, from, until }]) ──
-      const obStatus = (o) =>
-        o.until < todayISO()
-          ? "istekla"
-          : o.from > todayISO()
-            ? "zakazana"
-            : "aktivna";
-      const obList = () =>
-        current && Array.isArray(current.obavijesti) ? current.obavijesti : [];
-      function renderObavijesti() {
-        const list = obList();
-        $("ob-dot").hidden = !list.some((o) => obStatus(o) === "aktivna");
-        const box = $("ob-list");
-        box.textContent = "";
-        if (!list.length) {
-          const e = document.createElement("p");
-          e.className = "ob-empty";
-          e.style.marginTop = "10px";
-          e.textContent = "Nema obavijesti — na TV-u se prikazuju hadisi.";
-          box.appendChild(e);
-        }
-        list.forEach((o, i) => {
-          const st = obStatus(o),
-            cls = st === "aktivna" ? "" : st === "zakazana" ? "soon" : "old";
-          const row = document.createElement("div");
-          row.className = "ob-item";
-          const dot = document.createElement("span");
-          dot.className = "dt " + cls;
-          const tx = document.createElement("div");
-          tx.className = "tx";
-          tx.textContent = o.text;
-          const w = document.createElement("span");
-          w.className = "when " + cls;
-          w.textContent =
-            st === "aktivna"
-              ? "Na TV-u sada · " +
-                (o.until === todayISO() ? "samo danas" : "do " + human(o.until))
-              : st === "zakazana"
-                ? "Zakazano · od " + human(o.from)
-                : "Isteklo " + human(o.until);
-          tx.appendChild(w);
-          const del = document.createElement("button");
-          del.setAttribute("aria-label", "Obriši obavijest: " + o.text);
-          del.innerHTML =
-            '<svg aria-hidden="true"><use href="#i-trash"/></svg>';
-          del.addEventListener("click", () =>
-            saveObavijesti(
-              list.filter((_, j) => j !== i),
-              "Obavijest obrisana",
-              "Obavijest obrisana.",
-            ),
-          );
-          row.append(dot, tx, del);
-          box.appendChild(row);
+            $('save').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ time, until, updated: new Date().toISOString() }, `Sabah ${time} do ${until}`);
+                msg('Spremljeno' + (LOCAL_TEST ? '.' : '. TV preuzima u roku od ~10 minuta.'), 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('save').disabled = false;
         });
-        tvPreview();
-      }
 
-      // TV preview: what is being typed, else what is on the TV now
-      function tvPreview() {
-        const box = $("tv-prev");
-        box.textContent = "";
-        const typed = $("ob-text").value.trim().replace(/\s+/g, " ");
-        const live = obList().find((o) => obStatus(o) === "aktivna");
-        const text = typed || (live && live.text);
-        if (text) {
-          const tag = document.createElement("span");
-          tag.className = "tag";
-          tag.textContent = "OBAVIJEST";
-          box.append(tag, document.createTextNode(text));
-        } else {
-          const ph = document.createElement("span");
-          ph.className = "ph";
-          ph.textContent = "Nema obavijesti — na TV-u se smjenjuju hadisi.";
-          box.appendChild(ph);
-        }
-      }
-      async function saveObavijesti(list, commitMsg, okMsg) {
-        msg("Spremam…");
-        try {
-          await writeFile(
-            {
-              obavijesti: list.filter((o) => o.until >= todayISO()),
-              updated: new Date().toISOString(),
-            },
-            commitMsg,
-          );
-          renderObavijesti();
-          msg(
-            okMsg + (LOCAL_TEST ? "" : " TV preuzima u roku od ~10 minuta."),
-            "ok",
-          );
-          return true;
-        } catch (e) {
-          msg(e.message, "err");
-          return false;
-        }
-      }
-      const obCount = () => {
-        $("ob-count").textContent = $("ob-text").value.length;
-        tvPreview();
-      };
-      $("ob-text").addEventListener("input", obCount);
-      document.querySelectorAll("#tpl button").forEach((b) =>
-        b.addEventListener("click", () => {
-          $("ob-text").value = b.dataset.text;
-          obCount();
-          const i = b.dataset.text.indexOf("["); // jump to the first [placeholder]
-          $("ob-text").focus();
-          if (i >= 0)
-            $("ob-text").setSelectionRange(
-              i,
-              b.dataset.text.indexOf("]", i) + 1,
-            );
-        }),
-      );
-      function syncObDates() {
-        const f = $("ob-from").value,
-          u = $("ob-until").value,
-          t = todayISO();
-        let match = false;
-        document.querySelectorAll("#ob-dur button").forEach((b) => {
-          const on = f === t && u === plusDays(+b.dataset.days);
-          b.classList.toggle("on", on);
-          if (on) match = true;
+        $('reset').addEventListener('click', async () => {
+            $('reset').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ time: null, until: null, updated: new Date().toISOString() }, 'Sabah: automatski');
+                $('in-time').value = autoSabah || ''; renderTimeline();
+                msg('Vraćeno na automatski.', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('reset').disabled = false;
         });
-        if (!match) $("ob-dates").hidden = false;
-        $("ob-dur-line").textContent =
-          !f || !u
-            ? ""
-            : (f === t ? "Od danas" : "Od " + human(f)) +
-              (u === f ? ", samo taj dan." : " do " + human(u) + ".");
-      }
-      document.querySelectorAll("#ob-dur button").forEach((b) =>
-        b.addEventListener("click", () => {
-          $("ob-from").value = todayISO();
-          $("ob-until").value = plusDays(+b.dataset.days);
-          syncObDates();
-        }),
-      );
-      $("ob-dates-pick").addEventListener("click", () => {
-        $("ob-dates").hidden = false;
-        $("ob-from").focus();
-      });
-      $("ob-from").addEventListener("change", syncObDates);
-      $("ob-until").addEventListener("change", syncObDates);
-      const obDefaultDates = () => {
-        $("ob-from").value = todayISO();
-        $("ob-until").value = plusDays(6);
-        $("ob-dates").hidden = true;
-        syncObDates();
-      };
-      obDefaultDates();
-      $("ob-add").addEventListener("click", async () => {
-        const text = $("ob-text").value.trim().replace(/\s+/g, " "),
-          from = $("ob-from").value,
-          until = $("ob-until").value;
-        if (!text) return msg("Upišite tekst obavijesti.", "err");
-        if (/\[[^\]]*\]/.test(text))
-          return msg("Zamijenite tekst u [zagradama] pravim podacima.", "err");
-        if (!from || !until) return msg("Unesite datume od i do.", "err");
-        if (until < from)
-          return msg('Datum "do" mora biti poslije datuma "od".', "err");
-        if (until < todayISO())
-          return msg('Datum "do" ne može biti u prošlosti.', "err");
-        const list =
-          current && Array.isArray(current.obavijesti)
-            ? current.obavijesti.slice()
-            : [];
-        if (list.length >= 6)
-          return msg("Najviše 6 obavijesti — obrišite neku staru.", "err");
-        list.push({ text, from, until });
-        $("ob-add").disabled = true;
-        if (
-          await saveObavijesti(
-            list,
-            "Obavijest: " + text.slice(0, 50),
-            "Obavijest dodana.",
-          )
-        ) {
-          $("ob-text").value = "";
-          obCount();
-          obDefaultDates();
-        }
-        $("ob-add").disabled = false;
-      });
 
-      // ── App install (PWA) ──
-      if ("serviceWorker" in navigator)
-        navigator.serviceWorker.register("sabah-sw.js").catch(() => {});
-      const standalone =
-        matchMedia("(display-mode: standalone)").matches ||
-        navigator.standalone === true;
-      let installEvt = null;
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        installEvt = e;
-        if (!standalone) {
-          $("install").style.display = "block";
-          $("install-btn").style.display = "block";
-        }
-      });
-      $("install-btn").addEventListener("click", async () => {
-        if (!installEvt) return;
-        installEvt.prompt();
-        await installEvt.userChoice;
-        installEvt = null;
-        $("install").style.display = "none";
-      });
-      window.addEventListener("appinstalled", () => {
-        $("install").style.display = "none";
-      });
-      if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
-        $("install").style.display = "block";
-        $("install-ios").style.display = "block";
-      }
+        $('ram-save').addEventListener('click', async () => {
+            const from = $('ram-from').value, until = $('ram-until').value;
+            const sabah = $('ram-sabah').value, jacija = $('ram-jacija').value;
+            if (!from || !until) return msg('Unesite datume od i do.', 'err');
+            if (until < from) return msg('Datum "do" mora biti poslije datuma "od".', 'err');
+            if (until < todayISO()) return msg('Datum "do" ne može biti u prošlosti.', 'err');
+            if (!/^\d+$/.test(sabah) || +sabah > 90) return msg('Sabah: unesite minute nakon zore (0–90).', 'err');
+            if (!/^\d+$/.test(jacija) || +jacija > 300) return msg('Jacija: unesite minute nakon akšama (0–300).', 'err');
+            if (zora && izlazak && toM(plus(zora, sabah)) > toM(izlazak) - 10) return msg('Sabah bi bio prekasno — smanjite minute nakon zore.', 'err');
 
-      (async () => {
-        await loadVaktija();
-        await loadCurrent();
-        renderTimeline();
-        syncUntil();
-        fillRamazanForm();
-        renderStatus();
-        renderObavijesti();
-      })();
+            $('ram-save').disabled = true; msg('Spremam…');
+            try {
+                const ramazan = { from, until, sabah: +sabah, jacija: +jacija };
+                await writeFile({ ramazan, updated: new Date().toISOString() },
+                    `Ramazanski mod ${from} – ${until} (sabah +${sabah} min, jacija +${jacija} min)`);
+                $('ram-dates-hint').textContent = '';
+                msg(ramazanActive(ramazan) ? 'Ramazanski mod uključen.' + (LOCAL_TEST ? '' : ' TV preuzima u roku od ~10 minuta.')
+                    : 'Ramazanski mod spremljen — uključit će se sam ' + human(from) + '.', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('ram-save').disabled = false;
+        });
+
+        $('ram-off').addEventListener('click', async () => {
+            if (!current || !current.ramazan) return msg('Ramazanski mod već je isključen.', 'ok');
+            $('ram-off').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ ramazan: null, updated: new Date().toISOString() }, 'Ramazanski mod isključen');
+                msg('Ramazanski mod isključen.', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('ram-off').disabled = false;
+        });
+
+        // ── Obavijesti (sabah.json → "obavijesti": [{ text, from, until }]) ──
+        const obStatus = o => o.until < todayISO() ? 'istekla' : o.from > todayISO() ? 'zakazana' : 'aktivna';
+        const obList = () => (current && Array.isArray(current.obavijesti)) ? current.obavijesti : [];
+        function renderObavijesti() {
+            const list = obList();
+            $('ob-dot').hidden = !list.some(o => obStatus(o) === 'aktivna');
+            const box = $('ob-list'); box.textContent = '';
+            if (!list.length) {
+                const e = document.createElement('p'); e.className = 'ob-empty'; e.style.marginTop = '10px';
+                e.textContent = 'Nema obavijesti — na TV-u se prikazuju hadisi.'; box.appendChild(e);
+            }
+            list.forEach((o, i) => {
+                const st = obStatus(o), cls = st === 'aktivna' ? '' : st === 'zakazana' ? 'soon' : 'old';
+                const row = document.createElement('div'); row.className = 'ob-item';
+                const dot = document.createElement('span'); dot.className = 'dt ' + cls;
+                const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = o.text;
+                const w = document.createElement('span'); w.className = 'when ' + cls;
+                w.textContent = st === 'aktivna' ? 'Na TV-u sada · ' + (o.until === todayISO() ? 'samo danas' : 'do ' + human(o.until))
+                    : st === 'zakazana' ? 'Zakazano · od ' + human(o.from) : 'Isteklo ' + human(o.until);
+                tx.appendChild(w);
+                const del = document.createElement('button');
+                del.setAttribute('aria-label', 'Obriši obavijest: ' + o.text);
+                del.innerHTML = '<svg aria-hidden="true"><use href="#i-trash"/></svg>';
+                del.addEventListener('click', () => saveObavijesti(list.filter((_, j) => j !== i), 'Obavijest obrisana', 'Obavijest obrisana.'));
+                row.append(dot, tx, del); box.appendChild(row);
+            });
+            tvPreview();
+        }
+
+        // TV preview: what is being typed, else what is on the TV now
+        function tvPreview() {
+            const box = $('tv-prev'); box.textContent = '';
+            const typed = $('ob-text').value.trim().replace(/\s+/g, ' ');
+            const live = obList().find(o => obStatus(o) === 'aktivna');
+            const text = typed || (live && live.text);
+            if (text) {
+                const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'OBAVIJEST';
+                box.append(tag, document.createTextNode(text));
+            } else {
+                const ph = document.createElement('span'); ph.className = 'ph';
+                ph.textContent = 'Nema obavijesti — na TV-u se smjenjuju hadisi.'; box.appendChild(ph);
+            }
+        }
+        async function saveObavijesti(list, commitMsg, okMsg) {
+            msg('Spremam…');
+            try {
+                await writeFile({ obavijesti: list.filter(o => o.until >= todayISO()), updated: new Date().toISOString() }, commitMsg);
+                renderObavijesti();
+                msg(okMsg + (LOCAL_TEST ? '' : ' TV preuzima u roku od ~10 minuta.'), 'ok');
+                return true;
+            } catch (e) { msg(e.message, 'err'); return false; }
+        }
+        const obCount = () => { $('ob-count').textContent = $('ob-text').value.length; tvPreview(); };
+        $('ob-text').addEventListener('input', obCount);
+        document.querySelectorAll('#tpl button').forEach(b => b.addEventListener('click', () => {
+            $('ob-text').value = b.dataset.text; obCount();
+            const i = b.dataset.text.indexOf('[');               // jump to the first [placeholder]
+            $('ob-text').focus();
+            if (i >= 0) $('ob-text').setSelectionRange(i, b.dataset.text.indexOf(']', i) + 1);
+        }));
+        function syncObDates() {
+            const f = $('ob-from').value, u = $('ob-until').value, t = todayISO();
+            let match = false;
+            document.querySelectorAll('#ob-dur button').forEach(b => {
+                const on = f === t && u === plusDays(+b.dataset.days); b.classList.toggle('on', on); if (on) match = true;
+            });
+            if (!match) $('ob-dates').hidden = false;
+            $('ob-dur-line').textContent = !f || !u ? '' : (f === t ? 'Od danas' : 'Od ' + human(f)) + (u === f ? ', samo taj dan.' : ' do ' + human(u) + '.');
+        }
+        document.querySelectorAll('#ob-dur button').forEach(b => b.addEventListener('click', () => {
+            $('ob-from').value = todayISO(); $('ob-until').value = plusDays(+b.dataset.days); syncObDates();
+        }));
+        $('ob-dates-pick').addEventListener('click', () => { $('ob-dates').hidden = false; $('ob-from').focus(); });
+        $('ob-from').addEventListener('change', syncObDates);
+        $('ob-until').addEventListener('change', syncObDates);
+        const obDefaultDates = () => { $('ob-from').value = todayISO(); $('ob-until').value = plusDays(6); $('ob-dates').hidden = true; syncObDates(); };
+        obDefaultDates();
+        $('ob-add').addEventListener('click', async () => {
+            const text = $('ob-text').value.trim().replace(/\s+/g, ' '), from = $('ob-from').value, until = $('ob-until').value;
+            if (!text) return msg('Upišite tekst obavijesti.', 'err');
+            if (/\[[^\]]*\]/.test(text)) return msg('Zamijenite tekst u [zagradama] pravim podacima.', 'err');
+            if (!from || !until) return msg('Unesite datume od i do.', 'err');
+            if (until < from) return msg('Datum "do" mora biti poslije datuma "od".', 'err');
+            if (until < todayISO()) return msg('Datum "do" ne može biti u prošlosti.', 'err');
+            const list = (current && Array.isArray(current.obavijesti)) ? current.obavijesti.slice() : [];
+            if (list.length >= 6) return msg('Najviše 6 obavijesti — obrišite neku staru.', 'err');
+            list.push({ text, from, until });
+            $('ob-add').disabled = true;
+            if (await saveObavijesti(list, 'Obavijest: ' + text.slice(0, 50), 'Obavijest dodana.')) { $('ob-text').value = ''; obCount(); obDefaultDates(); }
+            $('ob-add').disabled = false;
+        });
+
+        // ── App install (PWA) ──
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sabah-sw.js').catch(() => { });
+        const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        let installEvt = null;
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault(); installEvt = e;
+            if (!standalone) { $('install').style.display = 'block'; $('install-btn').style.display = 'block'; }
+        });
+        $('install-btn').addEventListener('click', async () => {
+            if (!installEvt) return;
+            installEvt.prompt();
+            await installEvt.userChoice;
+            installEvt = null; $('install').style.display = 'none';
+        });
+        window.addEventListener('appinstalled', () => { $('install').style.display = 'none'; });
+        if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+            $('install').style.display = 'block'; $('install-ios').style.display = 'block';
+        }
+
+        (async () => {
+            await loadVaktija();
+            await loadCurrent();
+            renderTimeline(); syncUntil();
+            fillRamazanForm();
+            renderStatus();
+            renderObavijesti();
+        })();
     </script>
-  </body>
+</body>
+
 </html>
