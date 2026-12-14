@@ -1,6 +1,6 @@
 // Service worker for the Sabah app. Network first (always fresh), cache only as offline fallback.
 // Only this app's own files are cached; vaktija.ba and GitHub API calls go straight to the network.
-const CACHE = 'sabah-app-v2';
+const CACHE = 'sabah-app-v4';
 const FILES = ['sabah.html', 'sabah.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -1,7 +1,7 @@
 {
-  "name": "Sabah – Džemat Bičer",
-  "short_name": "Sabah",
-  "description": "Ručno podešavanje vremena sabaha na TV vaktiji",
+  "name": "Moj džemat – Bičer",
+  "short_name": "Moj džemat",
+  "description": "Sabah, ramazanski mod i obavijesti za TV vaktiju džemata Bičer",
   "lang": "bs",
   "id": "./sabah.html",
   "start_url": "./sabah.html",
@@ -10,6 +10,11 @@
   "orientation": "portrait",
   "background_color": "#f4f4f1",
   "theme_color": "#1e7f4f",
+  "shortcuts": [
+    { "name": "Sabah", "url": "./sabah.html#sabah" },
+    { "name": "Ramazan", "url": "./sabah.html#ramazan" },
+    { "name": "Obavijesti", "url": "./sabah.html#obavijesti" }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
