@@ -1,0 +1,51 @@
+# Jednom mjesečno preuzme tabelu vaktije s GitHuba vaktija.ba (ne preko API-ja, pa nema blokade),
+# napravi vaktija-kakanj.js i spremi ga u repo samo ako se nešto promijenilo.
+# Može se pokrenuti i ručno: kartica Actions → "Osvježi vaktiju za Kakanj" → Run workflow.
+
+name: Osvježi vaktiju za Kakanj
+
+on:
+  schedule:
+    - cron: "23 3 1 * *"   # 1. u mjesecu u 03:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # da može spremiti novi vaktija-kakanj.js
+  pages: write      # da može pokrenuti ponovnu objavu stranice
+
+jobs:
+  osvjezi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi repo
+        uses: actions/checkout@v4
+
+      - name: Preuzmi tabelu s vaktija.ba GitHuba
+        run: |
+          curl -fsSL --retry 3 --retry-delay 10 -o "$RUNNER_TEMP/vaktija.json" \
+            https://raw.githubusercontent.com/vaktija/vaktija.ba/main/src/data/vaktija.json
+
+      - name: Napravi vaktija-kakanj.js (s provjerom podataka)
+        run: python3 -I scripts/napravi-vaktija-kakanj.py "$RUNNER_TEMP/vaktija.json" vaktija-kakanj.js
+
+      - name: Spremi ako se promijenilo
+        id: spremi
+        run: |
+          if git diff --quiet -- vaktija-kakanj.js; then
+            echo "Nema promjena u vaktiji."
+            echo "promijenjeno=ne" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vaktija-kakanj.js
+          git commit -m "Vaktija Kakanj: osvježeno iz vaktija.ba ($(date -u +%Y-%m-%d))"
+          git push
+          echo "promijenjeno=da" >> "$GITHUB_OUTPUT"
+
+      - name: Objavi stranicu ponovo
+        if: steps.spremi.outputs.promijenjeno == 'da'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
