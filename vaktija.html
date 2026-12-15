@@ -483,6 +483,10 @@
         </div>
     </div>
 
+    <!-- Drži ekran budnim: mali nevidljivi video (Android TV ne pali čuvar ekrana dok video radi) -->
+    <video id="budan" src="budan.mp4" muted loop autoplay playsinline aria-hidden="true"
+        style="position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none;"></video>
+
     <script src="vaktija-kakanj.js"></script>
     <script>
         // ── FOOTER TEXTS — rotates every 10s, cycles through all entries ──────────
@@ -967,6 +971,24 @@
             el.appendChild(document.createTextNode(item.t + (item.i ? ' (' + item.i + ')' : '')));
             fitFooter();
         }
+
+        // ── EKRAN UVIJEK BUDAN ──
+        // Čuvar ekrana (sat) na Android TV-u prekrivao je vaktiju. Dva načina da ga spriječimo:
+        // 1) Screen Wake Lock (gdje preglednik to podržava), 2) mali video koji se stalno vrti.
+        let wakeLock = null;
+        async function keepAwake() {
+            try {
+                if ('wakeLock' in navigator && !wakeLock) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => { wakeLock = null; });
+                }
+            } catch (e) { wakeLock = null; }
+            const v = document.getElementById('budan');
+            if (v && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => { }); }
+        }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+        setInterval(keepAwake, 60 * 1000);   // provjera svake minute
+        keepAwake();
 
         // ── OBAVIJESTI (sabah.json → "obavijesti": [{ text, from, until }], set in sabah.html) ──
         // While any is active they replace the hadiths; several rotate every 20 s.
