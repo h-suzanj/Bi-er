@@ -200,6 +200,19 @@
         }
         .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 6px; }
 
+        /* on/off switch */
+        .switch-row { display: flex; align-items: center; gap: 14px; cursor: pointer; min-height: 48px; }
+        .switch-row > span:first-child { flex: 1; min-width: 0; }
+        .switch-row .t { display: block; font-size: 16px; font-weight: 700; }
+        .switch-row .d { display: block; font-size: 13px; color: var(--muted); line-height: 1.4; }
+        .switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .switch { position: relative; flex-shrink: 0; width: 52px; height: 32px; border-radius: 16px; background: #C9D1CC; transition: background .2s; }
+        .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+        .switch-row input:checked + .switch { background: var(--em); }
+        .switch-row input:checked + .switch::after { transform: translateX(20px); }
+        .switch-row input:focus-visible + .switch { outline: 2px solid var(--em); outline-offset: 2px; }
+        .switch-row input:disabled + .switch { opacity: .55; }
+
         /* settings */
         details summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink); min-height: 28px; }
         details p { font-size: 13px; color: var(--muted); margin: 8px 0; line-height: 1.5; }
@@ -451,12 +464,23 @@
             <header class="hero compact">
                 <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zvijezda)" /></svg>
                 <div class="top">
-                    <div><div class="name">Postavke</div><div class="sub">Lozinka i administrator</div></div>
+                    <div><div class="name">Postavke</div><div class="sub">TV prikaz, lozinka i administrator</div></div>
                     <button class="icon-btn gear-btn" aria-label="Zatvori postavke"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
                 </div>
             </header>
 
             <div class="content">
+                <section class="card">
+                    <h2>TV prikaz</h2>
+                    <label class="switch-row" for="tv-next">
+                        <span>
+                            <span class="t">Označi sljedeći namaz u listi</span>
+                            <span class="d">Zlatna crta i oznaka SLIJEDI u listi „Vrijeme namaza“</span>
+                        </span>
+                        <input type="checkbox" id="tv-next" role="switch">
+                        <span class="switch" aria-hidden="true"></span>
+                    </label>
+                </section>
                 <p class="note" id="test-note" style="display:none; text-align:center">U lokalnom testu lozinka nije potrebna.</p>
                 <section class="card" id="pass-card">
                     <h2>Lozinka</h2>
@@ -519,6 +543,7 @@
         </button>
     </nav>
 
+    <script src="vaktija-kakanj.js"></script>
     <script>
         const OWNER = 'h-suzanj', REPO = 'Bi-er', PATH = 'sabah.json', BRANCH = 'main';
         // Local test mode: opened from this computer (localhost / file) → data stays in this browser, GitHub untouched
@@ -864,11 +889,9 @@
         }
 
         // ── Vaktija (vaktija.ba, lokacija 44 = Kakanj) ──
-        // Robust like the TV: timeout, clear error reason, last good day remembered, automatic retries.
         const VAKTIJA_URL = 'https://api.vaktija.ba/vaktija/v1/44';
-        const VAK_CACHE = 'sabah_vaktija_cache';
         const RETRY_S = [20, 60, 180, 600];          // seconds between retries after a failure
-        let vakRetry = 0, vakTimer = null, vakFromCache = false, vakFailed = false;
+        let vakRetry = 0, vakTimer = null, vakFailed = false;
 
         function applyVakat(t) {
             zora = t[0]; izlazak = t[1]; aksam = t[4]; // API: [zora, izlazak, podne, ikindija, aksam, jacija]
@@ -896,43 +919,34 @@
             return d.vakat.map(s => { const [h, m] = String(s).trim().split(':'); return p2(+h) + ':' + p2(+m); });
         }
 
+        // Built-in takvim first (vaktija-kakanj.js) — always works, no internet needed.
+        // Then one quiet check with vaktija.ba; it rate-limits its API, so failures are not retried.
         async function loadVaktija() {
-            clearTimeout(vakTimer);
+            let local = null;
+            try { if (typeof window.vaktijaKakanj === 'function') local = window.vaktijaKakanj(); } catch (e) { }
+            if (local) {
+                applyVakat(local);
+                $('vak-src').textContent = 'Vremena: takvim Islamske zajednice (podaci vaktija.ba), Kakanj';
+                $('vak-src').className = 'src';
+            }
             try {
                 const t = await fetchVakat();
-                try { localStorage.setItem(VAK_CACHE, JSON.stringify({ date: todayISO(), t })); } catch (e) { }
                 applyVakat(t);
-                vakRetry = 0;
                 $('vak-src').textContent = 'Vremena: vaktija.ba, Kakanj · danas';
                 $('vak-src').className = 'src';
-                if (vakFailed) { vakFailed = vakFromCache = false; msg('Vaktija ponovo učitana sa vaktija.ba.', 'ok'); renderStatus(); }
+                if (vakFailed) { vakFailed = false; msg('Vaktija ponovo učitana.', 'ok'); }
+                renderStatus();
                 return true;
             } catch (err) {
-                let c = null;
-                try { c = JSON.parse(localStorage.getItem(VAK_CACHE)); } catch (e) { }
+                if (local) return true;                    // takvim is on screen; nothing to report
                 vakFailed = true;
                 const delay = RETRY_S[Math.min(vakRetry++, RETRY_S.length - 1)];
-                vakTimer = setTimeout(loadVaktija, delay * 1000);
-                if (c && Array.isArray(c.t) && c.t.length >= 6) {
-                    vakFromCache = true;
-                    applyVakat(c.t);
-                    const today = c.date === todayISO();
-                    $('vak-src').textContent = 'Vremena iz memorije telefona (' + (today ? 'današnja' : 'od ' + human(c.date)) + ') — ' + err.message + '.';
-                    $('vak-src').className = today ? 'src' : 'src stale';
-                    if (!today) msg('vaktija.ba ne odgovara — prikazujem vremena od ' + human(c.date) + '. Pokušavam ponovo.', 'warn');
-                } else {
-                    $('vak-src').textContent = '';
-                    msg('Ne mogu učitati vaktiju: ' + err.message + '. Pokušavam ponovo za ' + (delay < 60 ? delay + ' s' : Math.round(delay / 60) + ' min') + '.', 'err');
-                }
+                clearTimeout(vakTimer); vakTimer = setTimeout(loadVaktija, delay * 1000);
+                msg('Ne mogu učitati vaktiju: ' + err.message + '. Pokušavam ponovo za ' + (delay < 60 ? delay + ' s' : Math.round(delay / 60) + ' min') + '.', 'err');
                 renderStatus();
                 return false;
             }
         }
-        // Try again as soon as the phone is back online or the app is reopened
-        window.addEventListener('online', () => { if (vakFailed) loadVaktija(); });
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && vakFailed) loadVaktija();
-        });
 
         if (LOCAL_TEST) {
             $('test-banner').style.display = 'block';
@@ -1020,6 +1034,19 @@
                     : 'Ramazanski mod spremljen — uključit će se sam ' + human(from) + '.', 'ok');
             } catch (e) { msg(e.message, 'err'); }
             $('ram-save').disabled = false;
+        });
+
+        // ── TV prikaz (sabah.json → "tv": { "oznaciSljedeci": true/false }) ──
+        const syncTvSwitch = () => { $('tv-next').checked = !!(current && current.tv && current.tv.oznaciSljedeci); };
+        $('tv-next').addEventListener('change', async () => {
+            const on = $('tv-next').checked;
+            $('tv-next').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ tv: Object.assign({}, current && current.tv, { oznaciSljedeci: on }), updated: new Date().toISOString() },
+                    on ? 'TV: sljedeći namaz označen u listi' : 'TV: sljedeći namaz bez oznake u listi');
+                msg(on ? 'Sljedeći namaz će biti označen na TV-u.' : 'Oznaka sljedećeg namaza isključena.', 'ok');
+            } catch (e) { msg(e.message, 'err'); syncTvSwitch(); }
+            $('tv-next').disabled = false;
         });
 
         $('ram-off').addEventListener('click', async () => {
@@ -1150,6 +1177,7 @@
             fillRamazanForm();
             renderStatus();
             renderObavijesti();
+            syncTvSwitch();
         })();
     </script>
 </body>

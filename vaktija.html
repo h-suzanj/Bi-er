@@ -21,8 +21,11 @@
         :root {
             --green: #1e7f4f;
             --gold: #b8860b;
+            --gold-text: #9A7009;      /* zlatna za tekst na bijelom (bolji kontrast) */
             --text: #1a1a1a;
             --muted: #666;
+            /* 1 dizajnerski piksel: sve mjere su za 1920×1080 i skaliraju se prema stvarnom ekranu */
+            --u: min(calc(100vw / 1920), calc(100vh / 1080));
         }
 
         body {
@@ -36,39 +39,39 @@
         }
 
         @keyframes antiBurn {
-            0% {
-                transform: translate(0px, 0px);
-            }
-
-            100% {
-                transform: translate(1px, 1px);
-            }
+            0% { transform: translate(0px, 0px); }
+            100% { transform: translate(1px, 1px); }
         }
 
         .container {
             display: flex;
             height: 100vh;
+            gap: calc(40 * var(--u));
+            padding: calc(28 * var(--u)) calc(32 * var(--u)) calc(28 * var(--u)) calc(28 * var(--u));
         }
 
+        /* ── LIJEVO: zaglavlje, sat, datumi, slijedi, traka ── */
         .left {
-            width: 62%;
-            background: rgba(255, 255, 255, 0.72);
+            flex: 1 1 0;
+            min-width: 0;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
             overflow: hidden;
             z-index: 1;
         }
 
         .logo-area {
-            padding: 18px 20px 14px;
+            align-self: stretch;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: calc(28 * var(--u));
             flex-shrink: 0;
         }
 
         .logo-area svg {
-            height: 80px;
+            height: calc(112 * var(--u));
             width: auto;
             fill: var(--green);
             flex-shrink: 0;
@@ -77,107 +80,91 @@
         .logo-text-block {
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
             text-align: center;
             line-height: 1.4;
             flex: 1;
+            padding-right: calc(140 * var(--u));
         }
 
         .logo-text-block .line1 {
-            font-size: 17px;
-            font-weight: 700;
+            font-size: calc(24 * var(--u));
+            font-weight: 800;
             color: var(--green);
             letter-spacing: 0.04em;
             text-transform: uppercase;
         }
 
         .logo-text-block .line2 {
-            font-size: 16px;
+            font-size: calc(22 * var(--u));
             font-weight: 700;
             color: var(--green);
-            letter-spacing: 0.03em;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
         }
 
         .logo-text-block .line3 {
-            font-size: 16px;
+            font-size: calc(26 * var(--u));
             font-weight: 700;
             font-style: italic;
-            color: var(--gold);
-            letter-spacing: 0.03em;
-            margin-top: 4px;
+            color: var(--gold-text);
         }
 
         .clock-section {
-            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 0 20px;
-            gap: 14px;
+            gap: calc(22 * var(--u));
+            width: calc(960 * var(--u));
         }
 
         #clock {
-            font-size: 72px;
+            display: flex;
+            align-items: baseline;
+            font-size: calc(168 * var(--u));
             font-weight: 900;
             color: var(--text);
-            letter-spacing: -2px;
+            letter-spacing: calc(-4 * var(--u));
             line-height: 1;
             font-variant-numeric: tabular-nums;
         }
 
+        #clock .sec {
+            font-size: calc(84 * var(--u));
+            font-weight: 800;
+            color: #7C8A82;
+            letter-spacing: 0;
+            margin-left: calc(10 * var(--u));
+        }
+
         @keyframes colonFlash {
-            0% {
-                opacity: 1;
-            }
-
-            15% {
-                opacity: 0;
-            }
-
-            30% {
-                opacity: 1;
-            }
-
-            45% {
-                opacity: 0;
-            }
-
-            60% {
-                opacity: 1;
-            }
-
-            100% {
-                opacity: 1;
-            }
+            0% { opacity: 1; }
+            15% { opacity: 0; }
+            30% { opacity: 1; }
+            45% { opacity: 0; }
+            60% { opacity: 1; }
+            100% { opacity: 1; }
         }
 
-        .clock-colon {
-            display: inline-block;
-        }
-
-        .clock-colon.flash {
-            animation: colonFlash 0.5s ease-in-out forwards;
-        }
+        .clock-colon { display: inline-block; }
+        .clock-colon.flash { animation: colonFlash 0.5s ease-in-out forwards; }
 
         .days-row {
             display: flex;
-            gap: 6px;
+            gap: calc(14 * var(--u));
             align-items: center;
         }
 
         .day-pill {
-            width: 42px;
-            height: 42px;
+            width: calc(52 * var(--u));
+            height: calc(52 * var(--u));
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--muted);
+            font-size: calc(24 * var(--u));
+            font-weight: 800;
+            color: #6B6B6B;
         }
 
         .day-pill.active {
@@ -186,98 +173,95 @@
         }
 
         .date-row {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: calc(20 * var(--u));
             width: 100%;
         }
 
         .date-box {
-            flex: 1;
-            max-width: 450px;
-            background: rgba(240, 240, 240, 0.60);
-            border-radius: 8px;
-            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: calc(14 * var(--u));
+            padding: calc(14 * var(--u));
             text-align: center;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.07);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
         }
 
         .date-val {
-            font-size: 18px;
-            font-weight: 700;
+            font-size: calc(30 * var(--u));
+            font-weight: 800;
             color: var(--green);
         }
 
-        .date-val.hijri {
-            color: var(--gold);
-        }
+        .date-val.hijri { color: var(--gold-text); }
 
+        /* Slijedi: isti raspored kao prije (centrirano, jedno ispod drugog), samo krupnije */
         .next-prayer {
             width: 100%;
             text-align: center;
+            margin-top: calc(6 * var(--u));
         }
 
         .next-prayer .np-label {
-            font-size: 13px;
-            color: var(--muted);
+            font-size: calc(22 * var(--u));
+            font-weight: 600;
+            color: #6B6B6B;
             font-style: italic;
-            margin-bottom: 4px;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
         }
 
         .np-name-row {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: center;
-            gap: 10px;
-            margin-bottom: 4px;
+            gap: calc(16 * var(--u));
+            line-height: 1.2;
+            margin: calc(6 * var(--u)) 0;
         }
 
         .np-latin {
-            font-size: 22px;
+            font-size: calc(44 * var(--u));
             font-weight: 900;
             color: var(--green);
             letter-spacing: 0.08em;
         }
 
         .np-separator {
-            font-size: 22px;
+            font-size: calc(44 * var(--u));
+            font-weight: 400;
             color: var(--muted);
         }
 
         .np-arabic {
             font-family: 'Amiri', serif;
-            font-size: 28px;
+            font-size: calc(54 * var(--u));
             font-weight: 700;
-            color: var(--gold);
+            color: var(--gold-text);
             direction: rtl;
         }
 
         #ikamet {
-            font-size: 52px;
+            font-size: calc(120 * var(--u));
             font-weight: 900;
             color: var(--gold);
-            letter-spacing: -1px;
             font-variant-numeric: tabular-nums;
-            line-height: 1.1;
+            line-height: 1;
         }
 
+        /* Zelena traka: ajet / hadis / dova / obavijest */
         .footer-bar {
             background: var(--green);
-            padding: 14px 20px;
-            font-size: 17px;
+            padding: calc(20 * var(--u)) calc(32 * var(--u));
+            font-size: calc(26 * var(--u));
             font-weight: 700;
             color: #fff;
             text-align: center;
-            line-height: 1.5;
             flex-shrink: 0;
-            border-radius: 8px;
-            max-width: 920px;
-            width: calc(100% - 40px);
-            margin: 0 auto 28px auto;
-            height: 112px; /* fixed: room for ~3 lines; longer texts shrink to fit (fitFooter) */
+            border-radius: calc(16 * var(--u));
+            box-shadow: 0 4px 18px rgba(30, 127, 79, 0.25);
+            width: 100%;
+            height: calc(176 * var(--u)); /* stalna visina; duži tekst se smanji (fitFooter) */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -288,7 +272,7 @@
         .footer-text-inner {
             position: absolute;
             width: 100%;
-            padding: 0 20px;
+            padding: 0 calc(32 * var(--u));
             line-height: 1.45;
             opacity: 1;
             transition: opacity 0.8s ease;
@@ -298,77 +282,68 @@
             display: inline-block;
             background: var(--gold);
             color: #fff;
-            font-size: 0.75em;
-            letter-spacing: 0.1em;
-            padding: 1px 8px;
-            border-radius: 4px;
-            margin-right: 8px;
-            vertical-align: 0.1em;
+            font-size: 0.7em;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            padding: 0.1em 0.55em;
+            border-radius: 0.3em;
+            margin-right: 0.5em;
+            vertical-align: 0.15em;
         }
 
-        .footer-text-inner.fade-out {
-            opacity: 0;
-        }
+        .footer-text-inner.fade-out { opacity: 0; }
 
+        /* ── DESNO: vrijeme namaza ── */
         .right {
-            width: 38%;
-            background: rgba(255, 255, 255, 0.72);
+            flex: 0 0 calc(700 * var(--u));
             display: flex;
             flex-direction: column;
-            padding: 28px 32px;
+            gap: calc(14 * var(--u));
         }
 
         .panel-title {
             text-align: center;
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: 0.2em;
+            font-size: calc(28 * var(--u));
+            font-weight: 800;
+            letter-spacing: 0.24em;
             text-transform: uppercase;
             color: var(--green);
-            margin-bottom: 16px;
             flex-shrink: 0;
         }
 
         .panel-title::after {
             content: '';
             display: block;
-            width: 48px;
-            height: 2px;
+            width: calc(64 * var(--u));
+            height: calc(4 * var(--u));
+            border-radius: 2px;
             background: var(--green);
-            margin: 8px auto 0;
+            margin: calc(6 * var(--u)) auto 0;
         }
 
         #prayers {
             flex: 1;
             display: flex;
             flex-direction: column;
-            border-radius: 12px;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.10), 0 1.5px 6px rgba(0, 0, 0, 0.07);
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: calc(18 * var(--u));
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
             overflow: hidden;
         }
 
         .row {
             display: flex;
             align-items: center;
-            padding: 0 16px;
-            border-bottom: 1px solid #e0e0e0;
+            gap: calc(16 * var(--u));
+            padding: 0 calc(32 * var(--u)) 0 calc(38 * var(--u));
+            border-bottom: 1px solid #ECEBE6;
             position: relative;
             flex: 1;
-            background: rgba(255, 255, 255, 0.65);
         }
 
-        .row:first-child {
-            border-radius: 10px 10px 0 0;
-        }
+        .row:last-child { border-bottom: none; }
 
-        .row:last-child {
-            border-bottom: none;
-            border-radius: 0 0 10px 10px;
-        }
-
-        .row.active {
-            background: rgba(232, 245, 238, 0.75);
-        }
+        .row.active { background: #E8F3EC; }
 
         .row.active::before {
             content: '';
@@ -376,59 +351,82 @@
             left: 0;
             top: 0;
             bottom: 0;
-            width: 4px;
+            width: calc(6 * var(--u));
             background: var(--green);
-            border-radius: 4px 0 0 4px;
         }
 
         .dot {
-            width: 7px;
-            height: 7px;
+            width: calc(10 * var(--u));
+            height: calc(10 * var(--u));
             border-radius: 50%;
-            margin-right: 12px;
             flex-shrink: 0;
+            margin-left: calc(-22 * var(--u));
+            margin-right: calc(-4 * var(--u));
         }
 
-        .row.active .dot {
-            background: var(--green);
-        }
+        .row.active .dot { background: var(--green); }
 
         .name {
-            width: 28%;
-            font-size: 20px;
-            font-weight: 600;
-            color: #999;
-        }
-
-        .row.active .name {
-            color: var(--green);
+            flex: 1;
+            min-width: 0;
+            font-size: calc(30 * var(--u));
             font-weight: 700;
+            color: #2E3330;
+            line-height: 1.2;
         }
 
         .time {
-            flex: 1;
-            text-align: center;
-            font-size: 28px;
-            font-weight: 900;
+            font-size: calc(54 * var(--u));
+            font-weight: 800;
             color: var(--text);
             font-variant-numeric: tabular-nums;
-        }
-
-        .row.active .time {
-            color: var(--green);
+            line-height: 1;
         }
 
         .ar {
-            width: 28%;
+            width: calc(170 * var(--u));
             text-align: right;
-            font-size: 22px;
+            font-size: calc(38 * var(--u));
             font-family: 'Amiri', serif;
-            color: #bbb;
+            font-weight: 400;
+            color: #9A7414;
             direction: rtl;
         }
 
-        .row.active .ar {
-            color: var(--gold);
+        /* prošli namazi: blago posivljeni */
+        .row.past .name, .row.past .time { color: #8A8F8C; font-weight: 600; }
+        .row.past .ar { color: #B5B0A4; }
+
+        /* trenutni namaz: zelen, kao i prije */
+        .row.active .name { color: var(--green); font-weight: 800; }
+        .row.active .time, .row.active .ar { color: var(--green); }
+
+        /* sljedeći namaz (uključuje se u aplikaciji: Postavke → TV prikaz) */
+        .row.next { background: #FBF4E2; }
+        .row.next::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: calc(6 * var(--u));
+            background: var(--gold);
+        }
+        .row.next .name { color: var(--text); font-weight: 800; }
+        .row.next .time { color: var(--text); }
+        .row.next .ar { color: #8A6508; }
+        .next-tag {
+            display: block;
+            width: fit-content;
+            margin-top: calc(4 * var(--u));
+            padding: calc(2 * var(--u)) calc(10 * var(--u));
+            border-radius: calc(6 * var(--u));
+            background: var(--gold);
+            color: #fff;
+            font-size: calc(18 * var(--u));
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            line-height: 1.3;
         }
     </style>
 </head>
@@ -485,61 +483,63 @@
         </div>
     </div>
 
+    <script src="vaktija-kakanj.js"></script>
     <script>
         // ── FOOTER TEXTS — rotates every 10s, cycles through all entries ──────────
+        // Tekstovi za zelenu traku. v = vrsta: "AJET", "HADIS", "HADIS KUDSI" ili "DOVA"; t = tekst; i = izvor (prazno ako nije poznat).
+        // Za hadise bez izvora upišite izvor u polje i, npr. i: "Tirmizi".
         const FOOTER_TEXTS = [
-            "Najbolji od vas su oni koji su najbolji prema svojim ženama. A ja sam među vama najbolji prema svojoj ženi.",
-            "Ko isposti ramazan i posti još šest dana u ševvalu, kao da je postio cijelo vrijeme.",
-            "Namaz je stub vjere. Onaj ko napusti namaz srušio je svoju vjeru.",
-            "Allah, doista, voli one koji se kaju i voli one koji se čiste. (El Bekare, 222.)",
-            "Roditeljima onog ko uči Kur’an i po njemu postupa na Sudnjem danu bit će stavljena kruna, svijetlija od sunca i bit će odjeveni u odjeću kakve nema na dunjaluku. Oni će upitati: ‘Zašto nam je ovo odjeveno?’ Odgovorit će im se: ‘Zbog vašeg djeteta koje uči Kur’an.”",
-            "Allahu, Ti si Mir i Ti ga daješ, blagodaran si Ti, Posjedovatelju veličine i plemenitosti.(Muslim)",
-            "Dva rekata sabahskog sunneta bolja su od dunjaluka i svega što je na njemu. (Muslim)",
-            "Neće musliman posaditi sadnicu, ili posijati usjev, a da ono što od toga pojede čovjek ili životinja ne bude njemu sadaka. (Muttefekun alejhi)",
-            "Neka je uzvišen Allah, Vladar Istiniti! I ne žuri s čitanjem Kur'ana prije nego što ti se objavljivanje njegovo ne završi, i reci:Gospodaru moj, Ti znanje moje povećaj (Ta-ha, 114.)",
-            "Nemojte jedni drugima zavidjeti, nemojte jedni druge varati, nemojte jedni druge mrziti, nemojte jedni drugima leđa okretati, nemojte jedni drugima otimati kupoprodaju, budite Allahovi robovi braća! Musliman je brat muslimanu, ne smije mu nepravdu učiniti, ne smije ga ostaviti na cjedilu, ne smije ga slagati, niti ga smije poniziti...",
-            "O, Muʻāze, tako mi Allaha, dž.š., ja te jako volim, zato ne zaboravi poslije svakog namaza proučiti ovu dovu: ‘Allahu moj, pomozi mi da Te se sjećam (da Te spominjem), da Ti zahvaljujem i da Ti lijepo ibadet činim!",
-            "Ne vjeruje jedan od vas, sve dok ne bude želio svome bratu ono što želi i sebi.",
-            "O vi koji vjerujete, sebe i porodice svoje čuvajte od vatre… (At-Tahrim, 6)",
-            "Ko klanja sabah i ikindiju ući će u Džennet. (Buhari 574. i Muslim 635.)",
-            "Allahu, kao što si uljepšao moje stvaranje, uljepšaj i moj moral.",
-            "Ko prouči Ajetul-kursijju nakon svakog propisanog namaza, samo ga smrt dijeli od ulaska u Džennet.",
-            "I obavljaj namaz početkom i krajem dana, i u prvim časovima noći! Dobra djela zaista poništavaju rđava. (Hud, 114.)",
-            "Ko u toku dana kaže sto puta subhanallahi ve bi hamdihi, bit će mu oprošteni grijesi, pa makar ih bilo koliko morske pjene.",
-            "Ko obavi hadž Allaha radi, i pri tome se bude čuvao ružnog govora i loših djela, vratit će se čist od grijeha kao na dan kada ga je majka rodila.",
-            "Ko se pokaje prije nego što Sunce izađe sa zapada, On će mu primiti tevbu. (Muslim, br. 2703)",
-            "Čovjek je vjere svog prijatelja, pa neka čovjek gleda s kim će se družiti.",
-            "Prvo za što će biti pitan rob na sudnjem danu jeste namaz; pa ako namaz bude dobar bit će i ostala djela, a ako nema namaza propast će mu i ostala djela.",
-            "I opskrbit će ga odakle se i ne nada; onome koji se u Allaha uzda, On mu je dosta. Allah će, zaista, ispuniti ono što je odlučio; Allah je svemu već rok odredio. (Et-Talak, 3.)",
-            "... a milost Moja obuhvata sve; dat ću je onima koji se budu grijeha klonili i zekat davali, i onima koji u dokaze Naše budu vjerovali. (El-A'raf, 156.)",
-            "Allah nijednu osobu ne opterećuje preko mogućnosti njene; njoj u korist pripada ono što je stekla, a protiv nje je što je stekla (zla)! (El Bekare, 286.)",
-            "Ta, zaista, s mukom je i last, zaista, s mukom je i last! (El-Inširah, 5-6)",
-            "I trošite imetak na Allahovom putu, i svojim rukama se u propast ne bacajte, i dobro činite; Allah doista voli dobročinitelje. (El Bekare, 195.)",
-            "Reci: ‘O robovi moji koji ste se prema sebi ogriješili, ne gubite nadu u Allahovu milost! Allah će, sigurno, sve grijehe oprostiti; On, doista, mnogo prašta i On je milostiv.” (Ez-Zumer, 53.)",
-            "Ti sa svakim - lijepo! I traži da se čine dobra djela, a neznalica se kloni! (El-A'raf, 199.)",
-            "Ne volite nešto, a ono može biti dobro za vas; nešto volite, a ono ispadne zlo po vas. – Allah zna, a vi ne znate. (El Bekare, 216.)",
-            "A kada te robovi Moji za Mene upitaju Ja sam sigurno blizu, odazivam se molbi molitelja kad Me zamoli. Zato neka oni pozivu Mome udovolje i neka vjeruju u Mene, da bi bili na pravom putu. (El-Bekara, 186.)",
-            "Gospodaru moj, podari mi znanje, i uvrsti me među one koji su dobri, i učini da me po lijepom spominju oni što će poslije mene doći, i učini me jednim od onih kojima ćeš džennetske blagodati darovati. (Eš-Šu'ara, 83-85)",
-            "Reci: Dogodiće nam se samo ono što nam Allah odredi, On je Gospodar naš. I neka se vjernici samo u Allaha pouzdaju! (Et-Tewba, 51.)",
-            "A oni koji budu vjerovali i dobra djela činili - oni će stanovnici Dženneta biti i u njemu će vječno boraviti. (Al Bekare, 82.)",
-            "Sjećajte se vi Mene, i Ja ću se vas sjetiti, i zahvaljujte Mi, i na blagodatima Mojim nezahvalni nemojte biti. (El-Bekare, 152.)",
-            "Pustio je dva mora da se dodiruju, između njih je pregrada i ona se ne miješaju – pa, koju blagodat Gospodara svoga poričete?! (Er-Rahman, 19-21)",
-            "Dobro i zlo nisu isto! Zlo dobrim uzvrati, pa će ti dušmanin tvoj odjednom prisni prijatelj postati. To mogu postići samo strpljivi; to mogu postići samo vrlo sretni. (Fussilet, 34.)",
-            "Sve što je na Zemlji prolazno je, ostaje samo Gospodar tvoj, Veličanstveni i Plemeniti pa, koju blagodat Gospodara svoga poričete?! (Er-Rahman, 26-28)",
-            "I nikako za bilo šta ne reci: '' Uradit ću to sigurno sutra! '' - ne dodavši: '' Ako Bog da! '' A kada zaboraviš, sjeti se Gospodara svoga i reci: ''Gospodar moj će me uputiti na ono što je bolje i korisnije od ovoga.'' (El-Kehf, 24.)",
-            "U stvaranju nebesa i zemlje i u izmjeni noći i dana su, zaista, znamenja za razumom obdarene; za one koji stojeći, sjedeći i ležeći Allaha spominju i o stvaranju Nebesa i Zemlje razmišljaju. (Ali-Imran, 190-191)",
-            "Molite se ponizno i u sebi Gospodaru svome, ne voli on one koji se glasno mole. (El-Araf 55.)",
-            "O, vjernici često Allaha spominjite i hvalite, i ujutro i naveče Ga veličajte. (El-Ahzab 41-42.)",
-            "Najviše ljudi koji će ući u džennet bit će zbog bogobojaznosti (takvaluka) i lijepog ahlaka.",
-            "Meni najbliži od vas bit će oni koji imaju najljepši ahlak, koji su skrušeni i koji mire i zbližavaju. (Tirmizi)",
-            "Ko sakrije sramotu svoga brata na dunjaluku, Allah će sakriti njegovu i na dunjaluku i na ahiretu. (Buharija i Muslim)",
-            "Ko napusti raspravu kad nije u pravu, bude mu napravljena kuća u džennetskoj mahali, a ko ostavi raspravu kad je u pravu, bude mu izgrađena kuća u najodabranijem dijelu dženneta. (Ibn Madže i Tirmizi)",
-            "Musliman je muslimanu brat: ne nanosi mu nepravdu, ne uskraćuje mu njegova prava i ne ponižava ga. Čovjeku je dovoljno zla to što nipodaštava brata muslimana. (Muslim)",
-            "O vjernici, budite strpljivi i izdržljivi, na granicama bdijte i Allaha se bojte, da biste postigli ono što želite! (Ali-Imran, 200.)",
-            "Allahovo je ono što je na nebesima i što je na Zemlji, i Allah je kao Gospodar dovoljan. (En-Nisa, 132.)",
-            "Život na ovom svijetu samo je igra i zabava, a onaj svijet je, zaista, bolji za one koji se Allaha boje. Zašto se ne opametite? (El-En'am, 32.)",
-            "Oni koji su pokorni Allahu i Poslaniku, bit će u društvu onih koje je Allah blagodario: vjerovjesnika, pravednika, šehida i dobrih ljudi, a divno li je to društvo! (En-Nisa, 69.)",
-            "To su Allahovi propisi, a onoga ko se pokorava Allahu i Poslaniku Njegovu On će uvest u dženetske bašče, ispod kojih teku rijeke, i u kojima će vječno ostati. To je uspjeh veliki! (En-Nisa, 13.)"
+            { v: "HADIS", t: "Najbolji od vas su oni koji su najbolji prema svojim ženama. A ja sam među vama najbolji prema svojoj ženi.", i: "Tirmizi" },
+            { v: "HADIS", t: "Ko isposti ramazan i posti još šest dana u ševvalu, kao da je postio cijelo vrijeme.", i: "Muslim" },
+            { v: "AJET", t: "Allah, doista, voli one koji se kaju i voli one koji se čiste.", i: "El Bekare, 222" },
+            { v: "HADIS", t: "Roditeljima onog ko uči Kur’an i po njemu postupa na Sudnjem danu bit će stavljena kruna, svijetlija od sunca i bit će odjeveni u odjeću kakve nema na dunjaluku. Oni će upitati: ‘Zašto nam je ovo odjeveno?’ Odgovorit će im se: ‘Zbog vašeg djeteta koje uči Kur’an.”", i: "Ebu Davud" },
+            { v: "DOVA", t: "Allahu, Ti si Mir i Ti ga daješ, blagodaran si Ti, Posjedovatelju veličine i plemenitosti.", i: "Muslim" },
+            { v: "HADIS", t: "Dva rekata sabahskog sunneta bolja su od dunjaluka i svega što je na njemu.", i: "Muslim" },
+            { v: "HADIS", t: "Neće musliman posaditi sadnicu, ili posijati usjev, a da ono što od toga pojede čovjek ili životinja ne bude njemu sadaka.", i: "Muttefekun alejhi" },
+            { v: "AJET", t: "Neka je uzvišen Allah, Vladar Istiniti! I ne žuri s čitanjem Kur'ana prije nego što ti se objavljivanje njegovo ne završi, i reci:Gospodaru moj, Ti znanje moje povećaj", i: "Ta-ha, 114" },
+            { v: "HADIS", t: "Nemojte jedni drugima zavidjeti, nemojte jedni druge varati, nemojte jedni druge mrziti, nemojte jedni drugima leđa okretati, nemojte jedni drugima otimati kupoprodaju, budite Allahovi robovi braća! Musliman je brat muslimanu, ne smije mu nepravdu učiniti, ne smije ga ostaviti na cjedilu, ne smije ga slagati, niti ga smije poniziti...", i: "Muslim" },
+            { v: "HADIS", t: "O, Muʻāze, tako mi Allaha, dž.š., ja te jako volim, zato ne zaboravi poslije svakog namaza proučiti ovu dovu: ‘Allahu moj, pomozi mi da Te se sjećam (da Te spominjem), da Ti zahvaljujem i da Ti lijepo ibadet činim!", i: "Ebu Davud" },
+            { v: "HADIS", t: "Ne vjeruje jedan od vas, sve dok ne bude želio svome bratu ono što želi i sebi.", i: "Buharija" },
+            { v: "AJET", t: "O vi koji vjerujete, sebe i porodice svoje čuvajte od vatre…", i: "At-Tahrim, 6" },
+            { v: "HADIS", t: "Ko klanja sabah i ikindiju ući će u Džennet.", i: "Buhari 574. i Muslim 635" },
+            { v: "DOVA", t: "Allahu, kao što si uljepšao moje stvaranje, uljepšaj i moj moral.", i: "Imam Ahmed" },
+            { v: "HADIS", t: "Ko prouči Ajetul-kursijju nakon svakog propisanog namaza, samo ga smrt dijeli od ulaska u Džennet.", i: "En-Nesai" },
+            { v: "AJET", t: "I obavljaj namaz početkom i krajem dana, i u prvim časovima noći! Dobra djela zaista poništavaju rđava.", i: "Hud, 114" },
+            { v: "HADIS", t: "Ko u toku dana kaže sto puta subhanallahi ve bi hamdihi, bit će mu oprošteni grijesi, pa makar ih bilo koliko morske pjene.", i: "Buharija" },
+            { v: "HADIS", t: "Ko obavi hadž Allaha radi, i pri tome se bude čuvao ružnog govora i loših djela, vratit će se čist od grijeha kao na dan kada ga je majka rodila.", i: "Buharija i Muslim" },
+            { v: "HADIS", t: "Ko se pokaje prije nego što Sunce izađe sa zapada, On će mu primiti tevbu.", i: "Muslim, br. 2703" },
+            { v: "HADIS", t: "Čovjek je vjere svog prijatelja, pa neka čovjek gleda s kim će se družiti.", i: "Ebu Davud" },
+            { v: "HADIS", t: "Prvo za što će biti pitan rob na sudnjem danu jeste namaz; pa ako namaz bude dobar bit će i ostala djela, a ako nema namaza propast će mu i ostala djela.", i: "Ebu Davud" },
+            { v: "AJET", t: "I opskrbit će ga odakle se i ne nada; onome koji se u Allaha uzda, On mu je dosta. Allah će, zaista, ispuniti ono što je odlučio; Allah je svemu već rok odredio.", i: "Et-Talak, 3" },
+            { v: "AJET", t: "... a milost Moja obuhvata sve; dat ću je onima koji se budu grijeha klonili i zekat davali, i onima koji u dokaze Naše budu vjerovali.", i: "El-A'raf, 156" },
+            { v: "AJET", t: "Allah nijednu osobu ne opterećuje preko mogućnosti njene; njoj u korist pripada ono što je stekla, a protiv nje je što je stekla (zla)!", i: "El Bekare, 286" },
+            { v: "AJET", t: "Ta, zaista, s mukom je i last, zaista, s mukom je i last!", i: "El-Inširah, 5-6" },
+            { v: "AJET", t: "I trošite imetak na Allahovom putu, i svojim rukama se u propast ne bacajte, i dobro činite; Allah doista voli dobročinitelje.", i: "El Bekare, 195" },
+            { v: "AJET", t: "Reci: ‘O robovi moji koji ste se prema sebi ogriješili, ne gubite nadu u Allahovu milost! Allah će, sigurno, sve grijehe oprostiti; On, doista, mnogo prašta i On je milostiv.”", i: "Ez-Zumer, 53" },
+            { v: "AJET", t: "Ti sa svakim - lijepo! I traži da se čine dobra djela, a neznalica se kloni!", i: "El-A'raf, 199" },
+            { v: "AJET", t: "Ne volite nešto, a ono može biti dobro za vas; nešto volite, a ono ispadne zlo po vas. – Allah zna, a vi ne znate.", i: "El Bekare, 216" },
+            { v: "AJET", t: "A kada te robovi Moji za Mene upitaju Ja sam sigurno blizu, odazivam se molbi molitelja kad Me zamoli. Zato neka oni pozivu Mome udovolje i neka vjeruju u Mene, da bi bili na pravom putu.", i: "El-Bekara, 186" },
+            { v: "AJET", t: "Gospodaru moj, podari mi znanje, i uvrsti me među one koji su dobri, i učini da me po lijepom spominju oni što će poslije mene doći, i učini me jednim od onih kojima ćeš džennetske blagodati darovati.", i: "Eš-Šu'ara, 83-85" },
+            { v: "AJET", t: "Reci: Dogodiće nam se samo ono što nam Allah odredi, On je Gospodar naš. I neka se vjernici samo u Allaha pouzdaju!", i: "Et-Tewba, 51" },
+            { v: "AJET", t: "A oni koji budu vjerovali i dobra djela činili - oni će stanovnici Dženneta biti i u njemu će vječno boraviti.", i: "Al Bekare, 82" },
+            { v: "AJET", t: "Sjećajte se vi Mene, i Ja ću se vas sjetiti, i zahvaljujte Mi, i na blagodatima Mojim nezahvalni nemojte biti.", i: "El-Bekare, 152" },
+            { v: "AJET", t: "Pustio je dva mora da se dodiruju, između njih je pregrada i ona se ne miješaju – pa, koju blagodat Gospodara svoga poričete?!", i: "Er-Rahman, 19-21" },
+            { v: "AJET", t: "Dobro i zlo nisu isto! Zlo dobrim uzvrati, pa će ti dušmanin tvoj odjednom prisni prijatelj postati. To mogu postići samo strpljivi; to mogu postići samo vrlo sretni.", i: "Fussilet, 34" },
+            { v: "AJET", t: "Sve što je na Zemlji prolazno je, ostaje samo Gospodar tvoj, Veličanstveni i Plemeniti pa, koju blagodat Gospodara svoga poričete?!", i: "Er-Rahman, 26-28" },
+            { v: "AJET", t: "I nikako za bilo šta ne reci: '' Uradit ću to sigurno sutra! '' - ne dodavši: '' Ako Bog da! '' A kada zaboraviš, sjeti se Gospodara svoga i reci: ''Gospodar moj će me uputiti na ono što je bolje i korisnije od ovoga.''", i: "El-Kehf, 24" },
+            { v: "AJET", t: "U stvaranju nebesa i zemlje i u izmjeni noći i dana su, zaista, znamenja za razumom obdarene; za one koji stojeći, sjedeći i ležeći Allaha spominju i o stvaranju Nebesa i Zemlje razmišljaju.", i: "Ali-Imran, 190-191" },
+            { v: "AJET", t: "Molite se ponizno i u sebi Gospodaru svome, ne voli on one koji se glasno mole.", i: "El-Araf 55" },
+            { v: "AJET", t: "O, vjernici često Allaha spominjite i hvalite, i ujutro i naveče Ga veličajte.", i: "El-Ahzab 41-42" },
+            { v: "HADIS", t: "Najviše ljudi koji će ući u džennet bit će zbog bogobojaznosti (takvaluka) i lijepog ahlaka.", i: "Tirmizi" },
+            { v: "HADIS", t: "Meni najbliži od vas bit će oni koji imaju najljepši ahlak, koji su skrušeni i koji mire i zbližavaju.", i: "Tirmizi" },
+            { v: "HADIS", t: "Ko sakrije sramotu svoga brata na dunjaluku, Allah će sakriti njegovu i na dunjaluku i na ahiretu.", i: "Buharija i Muslim" },
+            { v: "HADIS", t: "Ko napusti raspravu kad nije u pravu, bude mu napravljena kuća u džennetskoj mahali, a ko ostavi raspravu kad je u pravu, bude mu izgrađena kuća u najodabranijem dijelu dženneta.", i: "Ibn Madže i Tirmizi" },
+            { v: "HADIS", t: "Musliman je muslimanu brat: ne nanosi mu nepravdu, ne uskraćuje mu njegova prava i ne ponižava ga. Čovjeku je dovoljno zla to što nipodaštava brata muslimana.", i: "Muslim" },
+            { v: "AJET", t: "O vjernici, budite strpljivi i izdržljivi, na granicama bdijte i Allaha se bojte, da biste postigli ono što želite!", i: "Ali-Imran, 200" },
+            { v: "AJET", t: "Allahovo je ono što je na nebesima i što je na Zemlji, i Allah je kao Gospodar dovoljan.", i: "En-Nisa, 132" },
+            { v: "AJET", t: "Život na ovom svijetu samo je igra i zabava, a onaj svijet je, zaista, bolji za one koji se Allaha boje. Zašto se ne opametite?", i: "El-En'am, 32" },
+            { v: "AJET", t: "Oni koji su pokorni Allahu i Poslaniku, bit će u društvu onih koje je Allah blagodario: vjerovjesnika, pravednika, šehida i dobrih ljudi, a divno li je to društvo!", i: "En-Nisa, 69" },
+            { v: "AJET", t: "To su Allahovi propisi, a onoga ko se pokorava Allahu i Poslaniku Njegovu On će uvest u dženetske bašče, ispod kojih teku rijeke, i u kojima će vječno ostati. To je uspjeh veliki!", i: "En-Nisa, 13" }
         ];
 
         // ── PRAYER NAMES ──────────────────────────────────────────────────────────
@@ -622,12 +622,22 @@
         }
 
         // Returns the effective time for prayer index i given the base vakatTimes array
-        function getPrayerTime(i, times) {
-            const dow = new Date().getDay();
+        // ── PODNE / DŽUMA: ustaljeno u BiH — 12:00 po zimskom, 13:00 po ljetnom računanju vremena.
+        // Kad je pravo podne (takvim) kasnije od toga (krajem januara – početkom marta, do 12:03), prikazuje se tačno podne.
+        function lastSunday(y, m) { const x = new Date(y, m + 1, 0); x.setDate(x.getDate() - x.getDay()); return x; }
+        function isSummerTime(d) {
+            const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            return day >= lastSunday(day.getFullYear(), 2) && day < lastSunday(day.getFullYear(), 9);
+        }
+        function podneTime(astro) {
+            const fixed = isSummerTime(new Date()) ? '13:00' : '12:00';
+            return astro && astro > fixed ? astro : fixed;
+        }
 
-            // Džuma: Podne time rounded to nearest full hour
-            if (i === 3 && dow === 5 && times[3]) {
-                return roundToFullHour(times[3]);
+        function getPrayerTime(i, times) {
+            // Podne i džuma: 12:00 zimi / 13:00 ljeti (ili pravo podne ako je kasnije)
+            if (i === 3 && times[3]) {
+                return podneTime(times[3]);
             }
 
             // Ramazanski mod (set in sabah.html): Teravija = Akšam + N minutes, exact
@@ -765,11 +775,19 @@
 
         let fetchRetryTimer = null;
 
+        // Times come first from the built-in takvim (vaktija-kakanj.js), so the TV never depends on the API.
+        // The API is asked once as a check; vaktija.ba rate-limits it, so a failure is not retried while the takvim works.
         async function fetchVakat() {
+            let local = null;
+            try { if (typeof window.vaktijaKakanj === 'function') local = window.vaktijaKakanj(); } catch (e) { }
+            if (local) applyTimes(local[0], local[1], local[2], local[3], local[4], local[5]);
             try {
-                const res = await fetch("https://api.vaktija.ba/vaktija/v1/44");
+                const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+                const res = await fetch("https://api.vaktija.ba/vaktija/v1/44", { signal: ctl.signal, cache: 'no-store' });
+                clearTimeout(to);
                 if (!res.ok) throw new Error("HTTP " + res.status);
                 const data = await res.json();
+                if (!Array.isArray(data.vakat) || data.vakat.length < 6) throw new Error("format");
                 const api = data.vakat.slice(0, 6).map(t => {
                     const [h, m] = t.split(':');
                     return h.padStart(2, '0') + ':' + (m || '00').padStart(2, '0');
@@ -780,6 +798,7 @@
                 applyTimes(api[0], api[1], api[2], api[3], api[4], api[5]);
                 localStorage.setItem(CACHE_KEY, JSON.stringify({ date: new Date().toDateString(), times: vakatTimes, izlazak: izlazakRaw }));
             } catch (e) {
+                if (local) return;            // takvim already on screen
                 let loaded = false;
                 try {
                     const c = JSON.parse(localStorage.getItem(CACHE_KEY));
@@ -821,10 +840,14 @@
             });
             if (ai === -1) ai = vakatTimes.length - 1;
 
+            // Sljedeći namaz u listi — samo ako je uključeno u aplikaciji (Postavke → TV prikaz)
+            const markNext = !!(manualSabah && manualSabah.tv && manualSabah.tv.oznaciSljedeci);
+            const ni = (ai + 1) % effectiveTimes.length;
+
             document.getElementById('prayers').innerHTML = effectiveTimes.map((t, i) => `
-        <div class="row ${i === ai ? 'active' : ''}">
+        <div class="row ${i === ai ? 'active' : (markNext && i === ni) ? 'next' : i < ai ? 'past' : ''}">
             <div class="dot"></div>
-            <div class="name">${getPrayerName(i)}</div>
+            <div class="name">${getPrayerName(i)}${(markNext && i === ni && i !== ai) ? '<span class="next-tag">SLIJEDI</span>' : ''}</div>
             <div class="time">${t}</div>
             <div class="ar">${getPrayerArabic(i)}</div>
         </div>`).join('');
@@ -848,7 +871,7 @@
                 flash();
             }
             const c = `<span class="clock-colon">:</span>`;
-            document.getElementById('clock').innerHTML = `${p(now.getHours())}${c}${p(now.getMinutes())}${c}${p(now.getSeconds())}`;
+            document.getElementById('clock').innerHTML = `<span>${p(now.getHours())}${c}${p(now.getMinutes())}</span><span class="sec">${p(now.getSeconds())}</span>`;
 
             const mo = ["januar", "februar", "mart", "april", "maj", "juni", "juli", "august", "septembar", "oktobar", "novembar", "decembar"];
             document.getElementById('date').innerText = `${now.getDate()}. ${mo[now.getMonth()]} ${now.getFullYear()}.`;
@@ -913,7 +936,9 @@
         // ── FOOTER ────────────────────────────────────────────────────────────────
         // Cycles through all 50 entries sequentially, one every 10 seconds
         let footerIndex = 0;
-        const FOOTER_MAX_PX = 17, FOOTER_MIN_PX = 11;
+        // Veličine trake su za 1920×1080 i skaliraju se prema ekranu (isto kao --u u CSS-u)
+        const screenUnit = () => Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const FOOTER_MAX = 26, FOOTER_MIN = 16;
 
         // Shrinks the font of long texts until they fit inside the green bar; short texts stay at 17px
         function fitFooter() {
@@ -921,23 +946,25 @@
             const bar = el.parentElement;
             const cs = getComputedStyle(bar);
             const room = bar.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-            let size = FOOTER_MAX_PX;
-            el.style.fontSize = size + 'px';
-            while (el.offsetHeight > room && size > FOOTER_MIN_PX) {
+            const u = screenUnit();
+            let size = FOOTER_MAX;
+            el.style.fontSize = (size * u) + 'px';
+            while (el.offsetHeight > room && size > FOOTER_MIN) {
                 size -= 0.5;
-                el.style.fontSize = size + 'px';
+                el.style.fontSize = (size * u) + 'px';
             }
         }
 
-        function showFooter(text, isObavijest) {
+        // item = { v: vrsta (AJET / HADIS / HADIS KUDSI / DOVA / OBAVIJEST), t: tekst, i: izvor }
+        function showFooter(item) {
             const el = document.getElementById('footer-text');
             el.textContent = '';
-            if (isObavijest) {
+            if (item.v) {
                 const tag = document.createElement('span');
-                tag.className = 'ob-tag'; tag.textContent = 'OBAVIJEST';
+                tag.className = 'ob-tag'; tag.textContent = item.v;
                 el.appendChild(tag);
             }
-            el.appendChild(document.createTextNode(text));
+            el.appendChild(document.createTextNode(item.t + (item.i ? ' (' + item.i + ')' : '')));
             fitFooter();
         }
 
@@ -956,14 +983,14 @@
             clearTimeout(footerTimer);
             const obs = activeObavijesti();
             footerKey = JSON.stringify(obs);
-            let text, isOb = obs.length > 0;
-            if (isOb) { obIndex = obIndex % obs.length; text = obs[obIndex].text; obIndex++; }
-            else { footerIndex = (footerIndex + 1) % FOOTER_TEXTS.length; text = FOOTER_TEXTS[footerIndex]; }
+            let item, isOb = obs.length > 0;
+            if (isOb) { obIndex = obIndex % obs.length; item = { v: 'OBAVIJEST', t: obs[obIndex].text, i: '' }; obIndex++; }
+            else { footerIndex = (footerIndex + 1) % FOOTER_TEXTS.length; item = FOOTER_TEXTS[footerIndex]; }
             const el = document.getElementById('footer-text');
             if (fade) {
                 el.classList.add('fade-out');
-                setTimeout(() => { showFooter(text, isOb); el.classList.remove('fade-out'); }, 850);
-            } else showFooter(text, isOb);
+                setTimeout(() => { showFooter(item); el.classList.remove('fade-out'); }, 850);
+            } else showFooter(item);
             footerTimer = setTimeout(() => nextFooter(true), isOb ? OBAVIJEST_MS : HADITH_MS);
         }
 
