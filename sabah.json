@@ -1,12 +1,12 @@
 {
   "time": null,
   "until": null,
-  "updated": "2026-12-16T23:04:43.840Z",
+  "updated": "2026-12-16T23:05:16.163Z",
   "tv": {
     "oznaciSljedeci": false
   },
   "ramazan": {
-    "from": "2027-02-07",
+    "from": "2026-12-17",
     "until": "2027-03-08",
     "sabah": 15,
     "jacija": 120
