@@ -5,6 +5,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Moj džemat</title>
+    <script>
+        /* Ako je na mobitelu uključen "Desktop prikaz", preglednik ignoriše
+           podešavanje iznad i prikaže stranicu široku ~980 px, pa sve izgleda
+           sitno. Tada aplikaciju sami povećamo na širinu ekrana. */
+        (function () {
+            var html = document.documentElement;
+            function popravi() {
+                html.style.zoom = '';
+                var ekran = Math.min(screen.width, screen.height);
+                if (screen.width > screen.height && window.innerWidth > window.innerHeight) ekran = Math.max(screen.width, screen.height);
+                var sirina = window.innerWidth;
+                var mobitel = Math.min(screen.width, screen.height) <= 820 &&
+                    (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
+                if (mobitel && sirina > ekran * 1.3) {
+                    var z = sirina / ekran;
+                    html.style.zoom = z;
+                    html.style.setProperty('--vh-fix', (window.innerHeight / z) + 'px');
+                } else {
+                    html.style.removeProperty('--vh-fix');
+                }
+            }
+            popravi();
+            window.addEventListener('resize', popravi);
+            window.addEventListener('orientationchange', function () { setTimeout(popravi, 300); });
+        })();
+    </script>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="manifest" href="sabah.webmanifest">
     <meta name="theme-color" content="#17603F">
@@ -39,7 +65,7 @@
         html { background: var(--ground); }
         body {
             font-family: 'Cairo', sans-serif; color: var(--ink); background: var(--ground);
-            min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom));
+            min-height: var(--vh-fix, 100vh); padding-bottom: calc(96px + env(safe-area-inset-bottom));
             -webkit-text-size-adjust: 100%;
         }
         button, input, textarea { font: inherit; color: inherit; }
