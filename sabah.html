@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Moj džemat</title>
     <script>
+        /* Bez zapamćene lozinke aplikacija počinje zaključana (sadržaj se ne prikazuje dok se ne unese lozinka). */
+        (function () {
+            var lokalno = ['localhost', '127.0.0.1', ''].indexOf(location.hostname) >= 0 || location.protocol === 'file:';
+            var ima = false; try { ima = !!localStorage.getItem('sabah_admin_pass'); } catch (e) { }
+            if (!lokalno && !ima) document.documentElement.classList.add('locked');
+        })();
+    </script>
+    <script>
         /* Ako je na mobitelu uključen "Desktop prikaz", preglednik ignoriše
            podešavanje iznad i prikaže stranicu široku ~980 px, pa sve izgleda
            sitno. Tada aplikaciju sami povećamo na širinu ekrana. */
@@ -62,6 +70,26 @@
         }
 
         [hidden] { display: none !important; }
+
+        /* Zaključani ekran (lozinka pri otvaranju) */
+        #lock { display: none; }
+        html.locked .app, html.locked .tabbar, html.locked #pw-modal { display: none !important; }
+        html.locked #lock {
+            display: flex; flex-direction: column; justify-content: center; min-height: var(--vh-fix, 100vh);
+            position: relative; overflow: hidden; background: var(--em); color: #fff;
+            padding: calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
+        }
+        #lock .pattern { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .1; pointer-events: none; }
+        #lock > *:not(.pattern) { position: relative; }
+        #lock .lock-ic { width: 64px; height: 64px; border-radius: 20px; background: rgba(255, 255, 255, .12); display: grid; place-items: center; margin: 0 auto 18px; color: var(--gold-chip); }
+        #lock h1 { text-align: center; font-size: 30px; font-weight: 800; line-height: 1.2; }
+        #lock .sub { text-align: center; font-size: 15px; font-weight: 600; color: var(--gold-chip); margin-top: 2px; }
+        #lock form { background: #fff; color: var(--ink); border-radius: 20px; padding: 20px; margin: 28px auto 0; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+        #lock label { font-size: 15px; font-weight: 700; }
+        #lock .field { margin-top: 8px; }
+        #lock-err { color: var(--err); font-size: 15px; font-weight: 600; margin-top: 10px; min-height: 0; }
+        #lock-err:empty { display: none; }
+        #lock .note { font-size: 13px; color: var(--muted); margin-top: 12px; text-align: center; }
         html { background: var(--ground); }
         body {
             font-family: 'Cairo', sans-serif; color: var(--ink); background: var(--ground);
@@ -300,6 +328,22 @@
         </defs>
     </svg>
 
+    <!-- Zaključani ekran: prikazuje se pri otvaranju dok lozinka nije zapamćena na uređaju -->
+    <div id="lock">
+        <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zvijezda)" /></svg>
+        <div class="lock-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></div>
+        <h1>Moj džemat</h1>
+        <p class="sub">Džemat Bičer · Ž. Stanica</p>
+        <form id="lock-form" autocomplete="on">
+            <input type="text" name="username" value="Moj džemat" autocomplete="username" hidden>
+            <label for="lock-pass">Lozinka džemata</label>
+            <input type="password" class="field" id="lock-pass" autocomplete="current-password" required>
+            <p id="lock-err" role="alert"></p>
+            <button class="btn" type="submit" id="lock-btn">Otvori</button>
+            <p class="note">Lozinka se pamti na ovom uređaju, pa je unosite samo prvi put.</p>
+        </form>
+    </div>
+
     <div class="app">
         <div id="test-banner">LOKALNI TEST — ništa se ne šalje na GitHub. Promjene vidi vaktija.html otvorena u istom pregledniku.</div>
 
@@ -515,7 +559,7 @@
                         <p class="note" style="margin-top: 8px">Lozinka se zapamti na ovom uređaju nakon prvog uspješnog spremanja.</p>
                     </div>
                     <div id="pass-saved" style="display:none">
-                        <p class="note" style="font-size: 15px">Lozinka je zapamćena na ovom uređaju. <a href="#" id="pass-forget">Zaboravi</a></p>
+                        <p class="note" style="font-size: 15px">Lozinka je zapamćena na ovom uređaju. <a href="#" id="pass-forget">Zaboravi i zaključaj</a></p>
                     </div>
                 </section>
 
@@ -658,6 +702,7 @@
             e.preventDefault();
             try { localStorage.removeItem(PASS_KEY); localStorage.removeItem('sabah_admin_token'); } catch (x) { }
             cachedToken = null; $('in-pass').value = ''; showPassState();
+            if (!LOCAL_TEST) showLock();
         });
         try { localStorage.removeItem('sabah_admin_token'); } catch (e) { } // old long token no longer kept
         showPassState();
@@ -687,11 +732,60 @@
             if (!pass) throw new Error('Unesite lozinku.');
             let tok;
             try { tok = await decryptToken(blob, pass); }
-            catch (e) { if (savedPass()) { try { localStorage.removeItem(PASS_KEY); } catch (x) { } showPassState(); } throw e; }
+            catch (e) {
+                if (savedPass()) {
+                    try { localStorage.removeItem(PASS_KEY); } catch (x) { }
+                    showPassState();
+                    if (!LOCAL_TEST) showLock('Lozinka je promijenjena. Unesite novu lozinku.');
+                }
+                throw e;
+            }
             if (!savedPass()) pendingPass = pass;
             cachedToken = tok;
             return tok;
         }
+        // ── Zaključani ekran ──
+        function showLock(text) {
+            cachedToken = null;
+            document.documentElement.classList.add('locked');
+            $('lock-err').textContent = text || '';
+            $('lock-pass').value = '';
+            setTimeout(() => $('lock-pass').focus(), 50);
+        }
+        function hideLock() {
+            document.documentElement.classList.remove('locked');
+            $('lock-err').textContent = '';
+            showPassState();
+        }
+        $('lock-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const pass = $('lock-pass').value, btn = $('lock-btn');
+            if (!pass) return;
+            btn.disabled = true; btn.textContent = 'Provjeravam…'; $('lock-err').textContent = '';
+            try {
+                let r;
+                try { r = await fetch(KEY_API + '?ref=' + BRANCH, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }); }
+                catch (x) { throw new Error('Nema veze s internetom. Provjerite mrežu i pokušajte ponovo.'); }
+                if (r.status === 404) {
+                    // Lozinka još nije postavljena ni na jednom uređaju → administrator je postavlja u Postavkama
+                    hideLock(); showPane('postavke'); $('setup-box').open = true;
+                    msg('Lozinka još nije postavljena — postavite je ovdje.', 'err');
+                    return;
+                }
+                if (!r.ok) throw new Error('Ne mogu provjeriti lozinku (GitHub ' + r.status + '). Pokušajte malo kasnije.');
+                const tok = await decryptToken(await r.json(), pass);
+                try { localStorage.setItem(PASS_KEY, pass); } catch (x) { }
+                cachedToken = tok;
+                hideLock();
+            } catch (x) {
+                $('lock-err').textContent = x.message;
+                $('lock-pass').select();
+            } finally {
+                btn.disabled = false; btn.textContent = 'Otvori';
+            }
+        });
+        if (document.documentElement.classList.contains('locked')) setTimeout(() => $('lock-pass').focus(), 50);
+
         const rememberPass = () => {
             const p = pendingPass || $('in-pass').value;
             pendingPass = '';
