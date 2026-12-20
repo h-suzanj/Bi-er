@@ -550,6 +550,14 @@
                         <input type="checkbox" id="tv-next" role="switch">
                         <span class="switch" aria-hidden="true"></span>
                     </label>
+                    <label class="switch-row" for="tv-noc" style="margin-top: 14px">
+                        <span>
+                            <span class="t">Noćni način</span>
+                            <span class="d">Tamni ekran s malim satom od sat poslije jacije (najranije u 20:00) do sat prije sabaha – čuva TV. Za ramazana ne radi.</span>
+                        </span>
+                        <input type="checkbox" id="tv-noc" role="switch">
+                        <span class="switch" aria-hidden="true"></span>
+                    </label>
                 </section>
                 <p class="note" id="test-note" style="display:none; text-align:center">U lokalnom testu lozinka nije potrebna.</p>
                 <section class="card" id="pass-card">
@@ -1157,7 +1165,20 @@
         });
 
         // ── TV prikaz (sabah.json → "tv": { "oznaciSljedeci": true/false }) ──
-        const syncTvSwitch = () => { $('tv-next').checked = !!(current && current.tv && current.tv.oznaciSljedeci); };
+        const syncTvSwitch = () => {
+            $('tv-next').checked = !!(current && current.tv && current.tv.oznaciSljedeci);
+            $('tv-noc').checked = !(current && current.tv && current.tv.nocni === false);   // uključeno ako nije isključeno
+        };
+        $('tv-noc').addEventListener('change', async () => {
+            const on = $('tv-noc').checked;
+            $('tv-noc').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ tv: Object.assign({}, current && current.tv, { nocni: on }), updated: new Date().toISOString() },
+                    on ? 'TV: noćni način uključen' : 'TV: noćni način isključen');
+                msg(on ? 'Noćni način uključen – TV je taman od sat poslije jacije (najranije 20:00) do sat prije sabaha.' : 'Noćni način isključen.', 'ok');
+            } catch (e) { msg(e.message, 'err'); syncTvSwitch(); }
+            $('tv-noc').disabled = false;
+        });
         $('tv-next').addEventListener('change', async () => {
             const on = $('tv-next').checked;
             $('tv-next').disabled = true; msg('Spremam…');

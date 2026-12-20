@@ -428,10 +428,24 @@
             letter-spacing: 0.1em;
             line-height: 1.3;
         }
+        /* ── NOĆNI NAČIN: tamni ekran od (jacija + 60 min) do (sabah − 60 min); ne radi za ramazana ── */
+        #noc {
+            position: fixed; inset: 0; z-index: 9999; background: #000;
+            display: none; align-items: center; justify-content: center;
+            cursor: none;
+        }
+        #noc.on { display: flex; }
+        #noc .noc-box {
+            text-align: center; color: #5a5a5a; font-family: 'Cairo', sans-serif;
+            transition: transform 2s ease;
+        }
+        #noc .noc-sat { font-size: calc(120 * var(--u)); font-weight: 700; line-height: 1; letter-spacing: calc(2 * var(--u)); }
+        #noc .noc-sljedi { font-size: calc(34 * var(--u)); font-weight: 600; margin-top: calc(18 * var(--u)); color: #4a4a4a; }
     </style>
 </head>
 
 <body>
+    <div id="noc" aria-hidden="true"><div class="noc-box"><div class="noc-sat" id="noc-sat"></div><div class="noc-sljedi" id="noc-sljedi"></div></div></div>
 
     <div class="container">
         <div class="left">
@@ -857,6 +871,48 @@
         </div>`).join('');
         }
 
+
+        // ── NOĆNI NAČIN ───────────────────────────────────────────────────────────
+        // Od 60 min poslije jacije (ali najranije u 20:00) do 60 min prije sabaha ekran je taman (samo mali sivi sat),
+        // da TV-u (LED osvjetljenju) produži vijek. Ne radi za ramazana (ramazanski mod ili hidžretski ramazan).
+        // Isključuje se u aplikaciji Moj džemat (Postavke → TV prikaz) → sabah.json "tv": { "nocni": false }.
+        const NOC_POSLIJE_JACIJE = 60, NOC_PRIJE_SABAHA = 60, NOC_NAJRANIJE = '20:00';
+        const toMin = t => { const [h, m] = String(t).split(':'); return (+h) * 60 + (+m); };
+        let nocPomak = 0;
+
+        function nightActive(now) {
+            const tv = (manualSabah && manualSabah.tv) || {};
+            if (tv.nocni === false) return false;
+            if (activeRamazan() || isRamazan()) return false;
+            if (!vakatTimes.length || !vakatTimes[1] || !vakatTimes[6]) return false;
+            const poslije = Number.isFinite(+tv.nocniPoslije) ? +tv.nocniPoslije : NOC_POSLIJE_JACIJE;
+            const prije = Number.isFinite(+tv.nocniPrije) ? +tv.nocniPrije : NOC_PRIJE_SABAHA;
+            const najranije = /^\d{1,2}:\d{2}$/.test(tv.nocniNajranije || '') ? tv.nocniNajranije : NOC_NAJRANIJE;
+            const start = Math.max(toMin(getPrayerTime(6, vakatTimes)) + poslije, toMin(najranije)) % 1440;
+            const end = toMin(getPrayerTime(1, vakatTimes)) - prije;
+            if (end <= 0 || start === end) return false;
+            const n = now.getHours() * 60 + now.getMinutes();
+            return start < end ? (n >= start && n < end) : (n >= start || n < end);
+        }
+
+        function updateNight(now) {
+            const el = document.getElementById('noc');
+            const on = nightActive(now);
+            el.classList.toggle('on', on);
+            if (!on) return;
+            const p = n => String(n).padStart(2, '0');
+            document.getElementById('noc-sat').textContent = `${p(now.getHours())}:${p(now.getMinutes())}`;
+            const sabah = vakatTimes[1] ? getPrayerTime(1, vakatTimes) : '';
+            document.getElementById('noc-sljedi').textContent = sabah ? `Sabah-namaz ${sabah}` : '';
+            // Sat se svakih 10 minuta malo pomjeri (da ništa ne stoji uvijek na istom mjestu)
+            const k = Math.floor(now.getTime() / 600000);
+            if (k !== nocPomak) {
+                nocPomak = k;
+                const dx = ((k * 37) % 41) - 20, dy = ((k * 53) % 31) - 15;
+                el.firstElementChild.style.transform = `translate(calc(${dx * 8} * var(--u)), calc(${dy * 8} * var(--u)))`;
+            }
+        }
+
         // ── CLOCK ─────────────────────────────────────────────────────────────────
         let lastFlashMin = -1;
 
@@ -892,6 +948,7 @@
             buildDays();
             updateIkamet();
             render();
+            updateNight(now);
         }
 
         function buildDays() {
