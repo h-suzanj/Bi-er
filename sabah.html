@@ -558,6 +558,15 @@
                         <input type="checkbox" id="tv-noc" role="switch">
                         <span class="switch" aria-hidden="true"></span>
                     </label>
+                    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule)">
+                        <span class="t" style="font-size: 16px; font-weight: 700">PIN za meni na TV-u</span>
+                        <p class="d" id="tvpin-state" style="font-size: 14px; color: var(--muted); margin-top: 2px">Meni vaktije na TV-u (tipka Nazad) je bez PIN-a.</p>
+                        <input type="password" class="field" id="tvpin-in" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"
+                            placeholder="Novi PIN (4–8 brojeva)" aria-label="Novi PIN za meni na TV-u">
+                        <button class="btn" id="tvpin-save" style="margin-top: 10px">Postavi PIN</button>
+                        <button class="textbtn" id="tvpin-off" hidden>Ukloni PIN</button>
+                        <p class="d" style="font-size: 13px; color: var(--muted); margin-top: 6px">TV ga preuzme za najviše sat vremena (ili odmah nakon ponovnog paljenja). Zapamtite ga – ne može se pročitati, samo zamijeniti novim.</p>
+                    </div>
                 </section>
                 <p class="note" id="test-note" style="display:none; text-align:center">U lokalnom testu lozinka nije potrebna.</p>
                 <section class="card" id="pass-card">
@@ -1166,6 +1175,12 @@
 
         // ── TV prikaz (sabah.json → "tv": { "oznaciSljedeci": true/false }) ──
         const syncTvSwitch = () => {
+            const hasPin = !!(current && current.tv && current.tv.pin && current.tv.pin.hash);
+            $('tvpin-state').textContent = hasPin
+                ? '✓ Meni vaktije na TV-u traži PIN.'
+                : 'Meni vaktije na TV-u (tipka Nazad) je bez PIN-a.';
+            $('tvpin-save').textContent = hasPin ? 'Promijeni PIN' : 'Postavi PIN';
+            $('tvpin-off').hidden = !hasPin;
             $('tv-next').checked = !!(current && current.tv && current.tv.oznaciSljedeci);
             $('tv-noc').checked = !(current && current.tv && current.tv.nocni === false);   // uključeno ako nije isključeno
         };
@@ -1179,6 +1194,39 @@
             } catch (e) { msg(e.message, 'err'); syncTvSwitch(); }
             $('tv-noc').disabled = false;
         });
+        // ── PIN za meni na TV-u (sabah.json → "tv": { "pin": { salt, hash } }) ──
+        // Sam PIN se nigdje ne sprema: samo sha256(salt + PIN), jer je sabah.json javan.
+        const sha256hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))]
+            .map(b => b.toString(16).padStart(2, '0')).join('');
+        $('tvpin-save').addEventListener('click', async () => {
+            const pin = $('tvpin-in').value.trim();
+            if (!/^[0-9]{4,8}$/.test(pin)) return msg('PIN mora imati 4 do 8 brojeva.', 'err');
+            if (/^(\d)\1+$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin))
+                return msg('Izaberite PIN koji nije lako pogoditi (npr. ne 1111 ili 1234).', 'err');
+            $('tvpin-save').disabled = true; msg('Spremam…');
+            try {
+                const salt = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+                const hash = await sha256hex(salt + pin);
+                await writeFile({ tv: Object.assign({}, current && current.tv, { pin: { salt, hash } }), updated: new Date().toISOString() },
+                    'TV: PIN za meni vaktije postavljen');
+                $('tvpin-in').value = '';
+                msg('PIN je postavljen. TV ga preuzme za najviše sat vremena.', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('tvpin-save').disabled = false;
+            syncTvSwitch();
+        });
+        $('tvpin-off').addEventListener('click', async () => {
+            if (!confirm('Ukloniti PIN? Meni vaktije na TV-u tada može otvoriti svako.')) return;
+            $('tvpin-off').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ tv: Object.assign({}, current && current.tv, { pin: null }), updated: new Date().toISOString() },
+                    'TV: PIN za meni vaktije uklonjen');
+                msg('PIN je uklonjen.', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            $('tvpin-off').disabled = false;
+            syncTvSwitch();
+        });
+
         $('tv-next').addEventListener('change', async () => {
             const on = $('tv-next').checked;
             $('tv-next').disabled = true; msg('Spremam…');
