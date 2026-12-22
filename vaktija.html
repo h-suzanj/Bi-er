@@ -430,14 +430,14 @@
         }
         /* ── NOĆNI NAČIN: tamni ekran od (jacija + 60 min) do (sabah − 60 min); ne radi za ramazana ── */
         #noc {
-            position: fixed; inset: 0; z-index: 9999; background: #000;
+            position: fixed; inset: -8px; z-index: 9999; background: #000;   /* malo preko rubova: bez svijetle linije uz ivicu */
             display: none; align-items: center; justify-content: center;
             cursor: none;
         }
         #noc.on { display: flex; }
+        html.noc-on, html.noc-on body { background: #000 !important; overflow: hidden !important; }
         #noc .noc-box {
             text-align: center; color: #5a5a5a; font-family: 'Cairo', sans-serif;
-            transition: transform 2s ease;
         }
         #noc .noc-sat { font-size: calc(120 * var(--u)); font-weight: 700; line-height: 1; letter-spacing: calc(2 * var(--u)); }
         #noc .noc-sljedi { font-size: calc(34 * var(--u)); font-weight: 600; margin-top: calc(18 * var(--u)); color: #4a4a4a; }
@@ -899,6 +899,7 @@
             const el = document.getElementById('noc');
             const on = nightActive(now);
             el.classList.toggle('on', on);
+            document.documentElement.classList.toggle('noc-on', on);
             if (!on) return;
             const p = n => String(n).padStart(2, '0');
             document.getElementById('noc-sat').textContent = `${p(now.getHours())}:${p(now.getMinutes())}`;
@@ -1032,8 +1033,13 @@
         // ── EKRAN UVIJEK BUDAN ──
         // Čuvar ekrana (sat) na Android TV-u prekrivao je vaktiju. Dva načina da ga spriječimo:
         // 1) Screen Wake Lock (gdje preglednik to podržava), 2) mali video koji se stalno vrti.
+        // U Android TV aplikaciji (VaktijaTV) ekran budnim drži sama aplikacija, pa video ne treba:
+        // TV ga obrađuje posebno i njegovo ponovno pokretanje može mijenjati pozadinsko osvjetljenje.
+        const U_TV_APLIKACIJI = /VaktijaTV/.test(navigator.userAgent);
+        if (U_TV_APLIKACIJI) { const v = document.getElementById('budan'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } }
         let wakeLock = null;
         async function keepAwake() {
+            if (U_TV_APLIKACIJI) return;
             try {
                 if ('wakeLock' in navigator && !wakeLock) {
                     wakeLock = await navigator.wakeLock.request('screen');
