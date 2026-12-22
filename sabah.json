@@ -1,9 +1,13 @@
 {
   "time": null,
   "until": null,
-  "updated": "2026-12-20T18:32:26.718Z",
+  "updated": "2026-12-22T22:15:04.187Z",
   "tv": {
-    "oznaciSljedeci": false
+    "oznaciSljedeci": false,
+    "pin": {
+      "salt": "1e3c9ee5bcccb3ac",
+      "hash": "f2d3a61507f04c0dd63f3eae8f859d052ee3bfc18164df872636d18040b0bf24"
+    }
   },
   "ramazan": null
 }
