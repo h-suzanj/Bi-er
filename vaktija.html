@@ -436,6 +436,8 @@
         }
         #noc.on { display: flex; }
         html.noc-on, html.noc-on body { background: #000 !important; overflow: hidden !important; }
+        /* Noću bez pomjeranja za 1 px (antiBurn): inače se na gornjem i lijevom rubu otkrije svijetla linija */
+        html.noc-on body { animation: none !important; transform: none !important; }
         #noc .noc-box {
             text-align: center; color: #5a5a5a; font-family: 'Cairo', sans-serif;
         }
