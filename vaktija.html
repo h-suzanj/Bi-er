@@ -878,7 +878,7 @@
         // Isključuje se u aplikaciji Moj džemat (Postavke → TV prikaz) → sabah.json "tv": { "nocni": false }.
         const NOC_POSLIJE_JACIJE = 60, NOC_PRIJE_SABAHA = 60, NOC_NAJRANIJE = '20:00';
         const toMin = t => { const [h, m] = String(t).split(':'); return (+h) * 60 + (+m); };
-        let nocPomak = 0;
+        let nocPomak = 0, nocJavljeno = null;
 
         function nightActive(now) {
             const tv = (manualSabah && manualSabah.tv) || {};
@@ -900,6 +900,11 @@
             const on = nightActive(now);
             el.classList.toggle('on', on);
             document.documentElement.classList.toggle('noc-on', on);
+            // Android TV aplikacija: noću spusti osvjetljenje ekrana (LED trake) na minimum
+            if (on !== nocJavljeno) {
+                nocJavljeno = on;
+                try { if (window.VaktijaTV && VaktijaTV.noc) VaktijaTV.noc(on); } catch (e) { }
+            }
             if (!on) return;
             const p = n => String(n).padStart(2, '0');
             document.getElementById('noc-sat').textContent = `${p(now.getHours())}:${p(now.getMinutes())}`;
