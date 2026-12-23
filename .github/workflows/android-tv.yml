@@ -1,0 +1,109 @@
+# Pravi Android TV aplikaciju (APK) iz foldera android-tv/ i sprema je u repo kao vaktija-tv.apk.
+# Nakon toga je APK dostupan na: https://h-suzanj.github.io/Bi-er/vaktija-tv.apk
+# a TV-i s instaliranom vaktijom sami preuzmu novu verziju (provjeravaju vaktija-tv.json svakih 6 sati).
+# Pokreće se sam kad se promijeni nešto u android-tv/, a može i ručno:
+# kartica Actions → "Android TV aplikacija" → Run workflow.
+#
+# Potrebne su dvije tajne (Settings → Secrets and variables → Actions → New repository secret):
+#   TV_KEYSTORE       – sadržaj fajla potpis-base64.txt (potpisni ključ aplikacije)
+#   TV_KEYSTORE_PASS  – lozinka ključa iz fajla potpis-lozinka.txt
+# Isti ključ mora ostati zauvijek, inače se nova verzija neće moći instalirati preko stare.
+
+name: Android TV aplikacija
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android-tv/**"
+      - ".github/workflows/android-tv.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # da može spremiti vaktija-tv.apk u repo
+  pages: write      # da može pokrenuti ponovnu objavu stranice
+
+concurrency:
+  group: android-tv
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Provjeri tajne (potpisni ključ)
+        env:
+          KS: ${{ secrets.TV_KEYSTORE }}
+          PW: ${{ secrets.TV_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then
+            echo "::error::Nedostaju tajne TV_KEYSTORE i/ili TV_KEYSTORE_PASS. Dodajte ih u Settings → Secrets and variables → Actions (upute u android-tv/README.md)."
+            exit 1
+          fi
+
+      - name: Preuzmi repo
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Ugradi najnoviju vaktiju u aplikaciju (za rad bez interneta)
+        continue-on-error: true
+        run: |
+          A=android-tv/app/src/main/assets/web
+          for f in vaktija.html vaktija-kakanj.js pozadina.svg vaktijaFavicon.svg; do
+            if [ -f "$f" ]; then
+              cp "$f" "$A/$f" && echo "$f: iz repoa"
+            elif curl -fsSL --retry 2 -o "$RUNNER_TEMP/$f" "https://h-suzanj.github.io/Bi-er/$f"; then
+              mv "$RUNNER_TEMP/$f" "$A/$f" && echo "$f: s h-suzanj.github.io"
+            else
+              echo "$f: ostaje kopija iz android-tv/"
+            fi
+          done
+
+      - name: Napravi APK
+        env:
+          KS: ${{ secrets.TV_KEYSTORE }}
+          TV_KEYSTORE_PASS: ${{ secrets.TV_KEYSTORE_PASS }}
+        run: |
+          echo "$KS" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/vaktija.p12"
+          export TV_KEYSTORE_FILE="$RUNNER_TEMP/vaktija.p12"
+          export TV_VERSION_CODE=$(( ($(date -u +%s) - 1767225600) / 60 ))   # minute od 1.1.2026.
+          export TV_VERSION_NAME=$(TZ=Europe/Sarajevo date +%Y.%m.%d-%H%M)
+          echo "TV_VERSION_NAME=$TV_VERSION_NAME" >> "$GITHUB_ENV"
+          gradle -p android-tv assembleRelease --no-daemon --stacktrace
+          cp android-tv/app/build/outputs/apk/release/app-release.apk vaktija-tv.apk
+          # Podaci za samoažuriranje: TV-i provjeravaju ovaj fajl i sami instaliraju noviju verziju
+          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "vaktija-tv.apk"\n}\n' \
+            "$TV_VERSION_CODE" "$TV_VERSION_NAME" > vaktija-tv.json
+          rm -f "$RUNNER_TEMP/vaktija.p12"
+          ls -l vaktija-tv.apk
+
+      - name: Sačuvaj APK i među rezultatima ove izgradnje
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaktija-tv-${{ env.TV_VERSION_NAME }}
+          path: vaktija-tv.apk
+
+      - name: Spremi vaktija-tv.apk u repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vaktija-tv.apk vaktija-tv.json
+          git commit -m "Android TV: nova verzija aplikacije ($TV_VERSION_NAME)"
+          git pull --rebase --autostash
+          git push
+
+      - name: Objavi stranicu ponovo
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
