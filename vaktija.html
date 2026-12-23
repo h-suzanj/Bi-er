@@ -897,15 +897,31 @@
             return start < end ? (n >= start && n < end) : (n >= start || n < end);
         }
 
+        /** Trenutak kraja noćnog načina (sat prije sabaha), danas ili sutra. */
+        function nightEndMs(now) {
+            const tv = (manualSabah && manualSabah.tv) || {};
+            const prije = Number.isFinite(+tv.nocniPrije) ? +tv.nocniPrije : NOC_PRIJE_SABAHA;
+            const end = toMin(getPrayerTime(1, vakatTimes)) - prije;
+            const d = new Date(now); d.setHours(0, 0, 0, 0); d.setMinutes(end);
+            if (d <= now) d.setDate(d.getDate() + 1);
+            return d.getTime();
+        }
+
         function updateNight(now) {
             const el = document.getElementById('noc');
             const on = nightActive(now);
             el.classList.toggle('on', on);
             document.documentElement.classList.toggle('noc-on', on);
-            // Android TV aplikacija: noću spusti osvjetljenje ekrana (LED trake) na minimum
-            if (on !== nocJavljeno) {
-                nocJavljeno = on;
-                try { if (window.VaktijaTV && VaktijaTV.noc) VaktijaTV.noc(on); } catch (e) { }
+            // Android TV aplikacija: noću spusti osvjetljenje, a ako je uključeno "Gasi TV noću", ugasi TV
+            // i zakaži paljenje u vrijeme kraja noćnog načina (sat prije sabaha)
+            const gasi = !!(manualSabah && manualSabah.tv && manualSabah.tv.gasiNocu === true);
+            const stanje = on + '|' + gasi;
+            if (stanje !== nocJavljeno) {
+                nocJavljeno = stanje;
+                try {
+                    if (window.VaktijaTV && VaktijaTV.planNoc) VaktijaTV.planNoc(on, on ? nightEndMs(now) : 0, gasi);
+                    else if (window.VaktijaTV && VaktijaTV.noc) VaktijaTV.noc(on);
+                } catch (e) { }
             }
             if (!on) return;
             const p = n => String(n).padStart(2, '0');

@@ -558,6 +558,14 @@
                         <input type="checkbox" id="tv-noc" role="switch">
                         <span class="switch" aria-hidden="true"></span>
                     </label>
+                    <label class="switch-row" for="tv-gasi" style="margin-top: 14px">
+                        <span>
+                            <span class="t">Gasi TV noću</span>
+                            <span class="d">Za vrijeme noćnog načina TV se ugasi, a sat prije sabaha se sam upali. Samo Android TV aplikacija. Prvo isprobajte „Test: ugasi TV na 2 minute“ u meniju na TV-u.</span>
+                        </span>
+                        <input type="checkbox" id="tv-gasi" role="switch">
+                        <span class="switch" aria-hidden="true"></span>
+                    </label>
                     <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule)">
                         <span class="t" style="font-size: 16px; font-weight: 700">PIN za meni na TV-u</span>
                         <p class="d" id="tvpin-state" style="font-size: 14px; color: var(--muted); margin-top: 2px">Meni vaktije na TV-u (tipka Nazad) je bez PIN-a.</p>
@@ -1183,7 +1191,19 @@
             $('tvpin-off').hidden = !hasPin;
             $('tv-next').checked = !!(current && current.tv && current.tv.oznaciSljedeci);
             $('tv-noc').checked = !(current && current.tv && current.tv.nocni === false);   // uključeno ako nije isključeno
+            $('tv-gasi').checked = !!(current && current.tv && current.tv.gasiNocu === true);  // isključeno dok se ne uključi
+            $('tv-gasi').disabled = !$('tv-noc').checked;
         };
+        $('tv-gasi').addEventListener('change', async () => {
+            const on = $('tv-gasi').checked;
+            $('tv-gasi').disabled = true; msg('Spremam…');
+            try {
+                await writeFile({ tv: Object.assign({}, current && current.tv, { gasiNocu: on }), updated: new Date().toISOString() },
+                    on ? 'TV: gašenje TV-a noću uključeno' : 'TV: gašenje TV-a noću isključeno');
+                msg(on ? 'TV će se noću gasiti i sat prije sabaha sam paliti (Android TV aplikacija).' : 'TV se noću više ne gasi (samo tamni ekran).', 'ok');
+            } catch (e) { msg(e.message, 'err'); }
+            syncTvSwitch();
+        });
         $('tv-noc').addEventListener('change', async () => {
             const on = $('tv-noc').checked;
             $('tv-noc').disabled = true; msg('Spremam…');
