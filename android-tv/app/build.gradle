@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Broj verzije = minute od 1.1.2026. u trenutku izgradnje (GitHub Action ga postavlja),
+// pa je svaka nova izgradnja veća od prethodne, i kad se prebaci u drugi repo.
+def verCode = (System.getenv('TV_VERSION_CODE') ?: '1') as Integer
+def verName = System.getenv('TV_VERSION_NAME') ?: 'lokalno'
+def keystore = System.getenv('TV_KEYSTORE_FILE')
+
+android {
+    namespace 'ba.dzematbicer.vaktija'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'ba.dzematbicer.vaktija'
+        minSdk 24          // Android 7.0 i noviji
+        targetSdk 34       // 34: Android 15 dodatno ograničava samostalno pokretanje za aplikacije s targetom 35
+        versionCode verCode
+        versionName verName
+    }
+
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('TV_KEYSTORE_PASS')
+                keyAlias 'vaktija'
+                keyPassword System.getenv('TV_KEYSTORE_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

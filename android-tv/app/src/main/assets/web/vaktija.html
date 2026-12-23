@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="bs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="3600">
+    <title>TV Vaktija</title>
+    <link rel="icon" type="image/svg+xml" href="vaktijaFavicon.svg">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --green: #1e7f4f;
+            --gold: #b8860b;
+            --gold-text: #9A7009;      /* zlatna za tekst na bijelom (bolji kontrast) */
+            --text: #1a1a1a;
+            --muted: #666;
+            /* 1 dizajnerski piksel: sve mjere su za 1920×1080 i skaliraju se prema stvarnom ekranu */
+            --u: min(calc(100vw / 1920), calc(100vh / 1080));
+        }
+
+        body {
+            animation: antiBurn 20s infinite alternate;
+            font-family: 'Cairo', sans-serif;
+            /* Geometric pattern drawn as SVG (pozadina.svg, ~23 KB) — replaces the 2.8 MB photo */
+            background: #F1F1EF url('pozadina.svg') 0 0 / 170.35px 295.06px repeat;
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @keyframes antiBurn {
+            0% { transform: translate(0px, 0px); }
+            100% { transform: translate(1px, 1px); }
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            gap: calc(40 * var(--u));
+            padding: calc(28 * var(--u)) calc(32 * var(--u)) calc(28 * var(--u)) calc(28 * var(--u));
+        }
+
+        /* ── LIJEVO: zaglavlje, sat, datumi, slijedi, traka ── */
+        .left {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .logo-area {
+            align-self: stretch;
+            display: flex;
+            align-items: center;
+            gap: calc(28 * var(--u));
+            flex-shrink: 0;
+        }
+
+        .logo-area svg {
+            height: calc(112 * var(--u));
+            width: auto;
+            fill: var(--green);
+            flex-shrink: 0;
+        }
+
+        .logo-text-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            line-height: 1.4;
+            flex: 1;
+            padding-right: calc(140 * var(--u));
+        }
+
+        .logo-text-block .line1 {
+            font-size: calc(24 * var(--u));
+            font-weight: 800;
+            color: var(--green);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .logo-text-block .line2 {
+            font-size: calc(22 * var(--u));
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .logo-text-block .line3 {
+            font-size: calc(26 * var(--u));
+            font-weight: 700;
+            font-style: italic;
+            color: var(--gold-text);
+        }
+
+        .clock-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: calc(22 * var(--u));
+            width: calc(960 * var(--u));
+        }
+
+        #clock {
+            display: flex;
+            align-items: baseline;
+            font-size: calc(168 * var(--u));
+            font-weight: 900;
+            color: var(--text);
+            letter-spacing: calc(-4 * var(--u));
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #clock .sec {
+            font-size: calc(84 * var(--u));
+            font-weight: 800;
+            color: #7C8A82;
+            letter-spacing: 0;
+            margin-left: calc(10 * var(--u));
+        }
+
+        @keyframes colonFlash {
+            0% { opacity: 1; }
+            15% { opacity: 0; }
+            30% { opacity: 1; }
+            45% { opacity: 0; }
+            60% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        .clock-colon { display: inline-block; }
+        .clock-colon.flash { animation: colonFlash 0.5s ease-in-out forwards; }
+
+        .days-row {
+            display: flex;
+            gap: calc(14 * var(--u));
+            align-items: center;
+        }
+
+        .day-pill {
+            width: calc(52 * var(--u));
+            height: calc(52 * var(--u));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: calc(24 * var(--u));
+            font-weight: 800;
+            color: #6B6B6B;
+        }
+
+        .day-pill.active {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .date-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: calc(20 * var(--u));
+            width: 100%;
+        }
+
+        .date-box {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: calc(14 * var(--u));
+            padding: calc(14 * var(--u));
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .date-val {
+            font-size: calc(30 * var(--u));
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .date-val.hijri { color: var(--gold-text); }
+
+        /* Slijedi: isti raspored kao prije (centrirano, jedno ispod drugog), samo krupnije */
+        .next-prayer {
+            width: 100%;
+            text-align: center;
+            margin-top: calc(6 * var(--u));
+        }
+
+        .next-prayer .np-label {
+            font-size: calc(22 * var(--u));
+            font-weight: 600;
+            color: #6B6B6B;
+            font-style: italic;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .np-name-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: calc(16 * var(--u));
+            line-height: 1.2;
+            margin: calc(6 * var(--u)) 0;
+        }
+
+        .np-latin {
+            font-size: calc(44 * var(--u));
+            font-weight: 900;
+            color: var(--green);
+            letter-spacing: 0.08em;
+        }
+
+        .np-separator {
+            font-size: calc(44 * var(--u));
+            font-weight: 400;
+            color: var(--muted);
+        }
+
+        .np-arabic {
+            font-family: 'Amiri', serif;
+            font-size: calc(54 * var(--u));
+            font-weight: 700;
+            color: var(--gold-text);
+            direction: rtl;
+        }
+
+        #ikamet {
+            font-size: calc(120 * var(--u));
+            font-weight: 900;
+            color: var(--gold);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        /* Zelena traka: ajet / hadis / dova / obavijest */
+        .footer-bar {
+            background: var(--green);
+            padding: calc(20 * var(--u)) calc(32 * var(--u));
+            font-size: calc(26 * var(--u));
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            flex-shrink: 0;
+            border-radius: calc(16 * var(--u));
+            box-shadow: 0 4px 18px rgba(30, 127, 79, 0.25);
+            width: 100%;
+            height: calc(176 * var(--u)); /* stalna visina; duži tekst se smanji (fitFooter) */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-text-inner {
+            position: absolute;
+            width: 100%;
+            padding: 0 calc(32 * var(--u));
+            line-height: 1.45;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        .ob-tag {
+            display: inline-block;
+            background: var(--gold);
+            color: #fff;
+            font-size: 0.7em;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            padding: 0.1em 0.55em;
+            border-radius: 0.3em;
+            margin-right: 0.5em;
+            vertical-align: 0.15em;
+        }
+
+        .footer-text-inner.fade-out { opacity: 0; }
+
+        /* ── DESNO: vrijeme namaza ── */
+        .right {
+            flex: 0 0 calc(700 * var(--u));
+            display: flex;
+            flex-direction: column;
+            gap: calc(14 * var(--u));
+        }
+
+        .panel-title {
+            text-align: center;
+            font-size: calc(28 * var(--u));
+            font-weight: 800;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .panel-title::after {
+            content: '';
+            display: block;
+            width: calc(64 * var(--u));
+            height: calc(4 * var(--u));
+            border-radius: 2px;
+            background: var(--green);
+            margin: calc(6 * var(--u)) auto 0;
+        }
+
+        #prayers {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: calc(18 * var(--u));
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: calc(16 * var(--u));
+            padding: 0 calc(32 * var(--u)) 0 calc(38 * var(--u));
+            border-bottom: 1px solid #ECEBE6;
+            position: relative;
+            flex: 1;
+        }
+
+        .row:last-child { border-bottom: none; }
+
+        .row.active { background: #E8F3EC; }
+
+        .row.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: calc(6 * var(--u));
+            background: var(--green);
+        }
+
+        .dot {
+            width: calc(10 * var(--u));
+            height: calc(10 * var(--u));
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-left: calc(-22 * var(--u));
+            margin-right: calc(-4 * var(--u));
+        }
+
+        .row.active .dot { background: var(--green); }
+
+        .name {
+            flex: 1;
+            min-width: 0;
+            font-size: calc(30 * var(--u));
+            font-weight: 700;
+            color: #2E3330;
+            line-height: 1.2;
+        }
+
+        .time {
+            font-size: calc(54 * var(--u));
+            font-weight: 800;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .ar {
+            width: calc(170 * var(--u));
+            text-align: right;
+            font-size: calc(38 * var(--u));
+            font-family: 'Amiri', serif;
+            font-weight: 400;
+            color: #9A7414;
+            direction: rtl;
+        }
+
+        /* prošli namazi: blago posivljeni */
+        .row.past .name, .row.past .time { color: #8A8F8C; font-weight: 600; }
+        .row.past .ar { color: #B5B0A4; }
+
+        /* trenutni namaz: zelen, kao i prije */
+        .row.active .name { color: var(--green); font-weight: 800; }
+        .row.active .time, .row.active .ar { color: var(--green); }
+
+        /* sljedeći namaz (uključuje se u aplikaciji: Postavke → TV prikaz) */
+        .row.next { background: #FBF4E2; }
+        .row.next::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: calc(6 * var(--u));
+            background: var(--gold);
+        }
+        .row.next .name { color: var(--text); font-weight: 800; }
+        .row.next .time { color: var(--text); }
+        .row.next .ar { color: #8A6508; }
+        .next-tag {
+            display: block;
+            width: fit-content;
+            margin-top: calc(4 * var(--u));
+            padding: calc(2 * var(--u)) calc(10 * var(--u));
+            border-radius: calc(6 * var(--u));
+            background: var(--gold);
+            color: #fff;
+            font-size: calc(18 * var(--u));
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="left">
+            <div class="logo-area">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 97 97">
+                    <path
+                        d="M70 36.81v-10l2.36 1.64.4-.21-3.27-6.59-4.28 2.22v15.88c0 2.2 0 3.34-.79 4.32v1.13A9.77 9.77 0 0070 36.81M63.67 51.58l-9.54-3.08 2.3-1.72-.08-.44-7.34 1 .81 4.73 15.23 4.94c2.11.68 3.2 1.05 3.9 2.09l1 .34a9.81 9.81 0 00-6.33-7.9M75.92 62.11l-5.91 8-.94-2.69-.45-.07-1.25 7.24 4.77.7c.47-.65 7.7-10.44 9.45-12.84 1.3-1.78 2-2.69 3.2-3l.66-.88a9.86 9.86 0 00-9.53 3.53M89.78 53.82l5.91 8.06h-2.88l-.2.4 6.56 3.42 2.15-4.28-9.4-12.82c-1.31-1.78-2-2.71-1.92-4l-.65-.89a9.73 9.73 0 00.43 10.07M86.14 38.2l9.56-3.06-.84 2.73.32.31 5.32-5.12-3.45-3.35c-.77.24-12.43 3.95-15.26 4.87-2.12.67-3.21 1-4.4.57l-1 .34a9.92 9.92 0 009.8 2.71" />
+                    <path
+                        d="M76.34 87.94A41.9 41.9 0 0121.5 48.51 41.9 41.9 0 0176.34 9.08v-.77A49 49 0 0049 0C21.92 0 0 21.72 0 48.5S21.92 97 49 97a49 49 0 0027.38-8.3z"
+                        fill-rule="evenodd" />
+                </svg>
+                <div class="logo-text-block">
+                    <div class="line1">Islamska zajednica u Bosni i Hercegovini</div>
+                    <div class="line2" id="medžlis-line">Medžlis Islamske zajednice Kakanj</div>
+                    <div class="line3">Džemat Bičer - Ž. Stanica</div>
+                </div>
+            </div>
+
+            <div class="clock-section">
+                <div id="clock"></div>
+                <div class="days-row" id="days-row"></div>
+                <div class="date-row">
+                    <div class="date-box">
+                        <div class="date-val" id="date"></div>
+                    </div>
+                    <div class="date-box">
+                        <div class="date-val hijri" id="hijri"></div>
+                    </div>
+                </div>
+                <div class="next-prayer">
+                    <div class="np-label">Slijedi</div>
+                    <div class="np-name-row">
+                        <span class="np-latin" id="next-latin"></span>
+                        <span class="np-separator" id="next-sep"></span>
+                        <span class="np-arabic" id="next-arabic"></span>
+                    </div>
+                    <div id="ikamet"></div>
+                </div>
+            </div>
+
+            <div class="footer-bar">
+                <div class="footer-text-inner" id="footer-text"></div>
+            </div>
+        </div>
+
+        <div class="right">
+            <div class="panel-title">Vrijeme Namaza</div>
+            <div id="prayers"></div>
+        </div>
+    </div>
+
+    <!-- Drži ekran budnim: mali nevidljivi video (Android TV ne pali čuvar ekrana dok video radi) -->
+    <video id="budan" src="budan.mp4" muted loop autoplay playsinline aria-hidden="true"
+        style="position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none;"></video>
+
+    <script src="vaktija-kakanj.js"></script>
+    <script>
+        // ── FOOTER TEXTS — rotates every 10s, cycles through all entries ──────────
+        // Tekstovi za zelenu traku. v = vrsta: "AJET", "HADIS", "HADIS KUDSI" ili "DOVA"; t = tekst; i = izvor (prazno ako nije poznat).
+        // Za hadise bez izvora upišite izvor u polje i, npr. i: "Tirmizi".
+        const FOOTER_TEXTS = [
+            { v: "HADIS", t: "Najbolji od vas su oni koji su najbolji prema svojim ženama. A ja sam među vama najbolji prema svojoj ženi.", i: "Tirmizi" },
+            { v: "HADIS", t: "Ko isposti ramazan i posti još šest dana u ševvalu, kao da je postio cijelo vrijeme.", i: "Muslim" },
+            { v: "AJET", t: "Allah, doista, voli one koji se kaju i voli one koji se čiste.", i: "El Bekare, 222" },
+            { v: "HADIS", t: "Roditeljima onog ko uči Kur’an i po njemu postupa na Sudnjem danu bit će stavljena kruna, svijetlija od sunca i bit će odjeveni u odjeću kakve nema na dunjaluku. Oni će upitati: ‘Zašto nam je ovo odjeveno?’ Odgovorit će im se: ‘Zbog vašeg djeteta koje uči Kur’an.”", i: "Ebu Davud" },
+            { v: "DOVA", t: "Allahu, Ti si Mir i Ti ga daješ, blagodaran si Ti, Posjedovatelju veličine i plemenitosti.", i: "Muslim" },
+            { v: "HADIS", t: "Dva rekata sabahskog sunneta bolja su od dunjaluka i svega što je na njemu.", i: "Muslim" },
+            { v: "HADIS", t: "Neće musliman posaditi sadnicu, ili posijati usjev, a da ono što od toga pojede čovjek ili životinja ne bude njemu sadaka.", i: "Muttefekun alejhi" },
+            { v: "AJET", t: "Neka je uzvišen Allah, Vladar Istiniti! I ne žuri s čitanjem Kur'ana prije nego što ti se objavljivanje njegovo ne završi, i reci:Gospodaru moj, Ti znanje moje povećaj", i: "Ta-ha, 114" },
+            { v: "HADIS", t: "Nemojte jedni drugima zavidjeti, nemojte jedni druge varati, nemojte jedni druge mrziti, nemojte jedni drugima leđa okretati, nemojte jedni drugima otimati kupoprodaju, budite Allahovi robovi braća! Musliman je brat muslimanu, ne smije mu nepravdu učiniti, ne smije ga ostaviti na cjedilu, ne smije ga slagati, niti ga smije poniziti...", i: "Muslim" },
+            { v: "HADIS", t: "O, Muʻāze, tako mi Allaha, dž.š., ja te jako volim, zato ne zaboravi poslije svakog namaza proučiti ovu dovu: ‘Allahu moj, pomozi mi da Te se sjećam (da Te spominjem), da Ti zahvaljujem i da Ti lijepo ibadet činim!", i: "Ebu Davud" },
+            { v: "HADIS", t: "Ne vjeruje jedan od vas, sve dok ne bude želio svome bratu ono što želi i sebi.", i: "Buharija" },
+            { v: "AJET", t: "O vi koji vjerujete, sebe i porodice svoje čuvajte od vatre…", i: "At-Tahrim, 6" },
+            { v: "HADIS", t: "Ko klanja sabah i ikindiju ući će u Džennet.", i: "Buhari 574. i Muslim 635" },
+            { v: "DOVA", t: "Allahu, kao što si uljepšao moje stvaranje, uljepšaj i moj moral.", i: "Imam Ahmed" },
+            { v: "HADIS", t: "Ko prouči Ajetul-kursijju nakon svakog propisanog namaza, samo ga smrt dijeli od ulaska u Džennet.", i: "En-Nesai" },
+            { v: "AJET", t: "I obavljaj namaz početkom i krajem dana, i u prvim časovima noći! Dobra djela zaista poništavaju rđava.", i: "Hud, 114" },
+            { v: "HADIS", t: "Ko u toku dana kaže sto puta subhanallahi ve bi hamdihi, bit će mu oprošteni grijesi, pa makar ih bilo koliko morske pjene.", i: "Buharija" },
+            { v: "HADIS", t: "Ko obavi hadž Allaha radi, i pri tome se bude čuvao ružnog govora i loših djela, vratit će se čist od grijeha kao na dan kada ga je majka rodila.", i: "Buharija i Muslim" },
+            { v: "HADIS", t: "Ko se pokaje prije nego što Sunce izađe sa zapada, On će mu primiti tevbu.", i: "Muslim, br. 2703" },
+            { v: "HADIS", t: "Čovjek je vjere svog prijatelja, pa neka čovjek gleda s kim će se družiti.", i: "Ebu Davud" },
+            { v: "HADIS", t: "Prvo za što će biti pitan rob na sudnjem danu jeste namaz; pa ako namaz bude dobar bit će i ostala djela, a ako nema namaza propast će mu i ostala djela.", i: "Ebu Davud" },
+            { v: "AJET", t: "I opskrbit će ga odakle se i ne nada; onome koji se u Allaha uzda, On mu je dosta. Allah će, zaista, ispuniti ono što je odlučio; Allah je svemu već rok odredio.", i: "Et-Talak, 3" },
+            { v: "AJET", t: "... a milost Moja obuhvata sve; dat ću je onima koji se budu grijeha klonili i zekat davali, i onima koji u dokaze Naše budu vjerovali.", i: "El-A'raf, 156" },
+            { v: "AJET", t: "Allah nijednu osobu ne opterećuje preko mogućnosti njene; njoj u korist pripada ono što je stekla, a protiv nje je što je stekla (zla)!", i: "El Bekare, 286" },
+            { v: "AJET", t: "Ta, zaista, s mukom je i last, zaista, s mukom je i last!", i: "El-Inširah, 5-6" },
+            { v: "AJET", t: "I trošite imetak na Allahovom putu, i svojim rukama se u propast ne bacajte, i dobro činite; Allah doista voli dobročinitelje.", i: "El Bekare, 195" },
+            { v: "AJET", t: "Reci: ‘O robovi moji koji ste se prema sebi ogriješili, ne gubite nadu u Allahovu milost! Allah će, sigurno, sve grijehe oprostiti; On, doista, mnogo prašta i On je milostiv.”", i: "Ez-Zumer, 53" },
+            { v: "AJET", t: "Ti sa svakim - lijepo! I traži da se čine dobra djela, a neznalica se kloni!", i: "El-A'raf, 199" },
+            { v: "AJET", t: "Ne volite nešto, a ono može biti dobro za vas; nešto volite, a ono ispadne zlo po vas. – Allah zna, a vi ne znate.", i: "El Bekare, 216" },
+            { v: "AJET", t: "A kada te robovi Moji za Mene upitaju Ja sam sigurno blizu, odazivam se molbi molitelja kad Me zamoli. Zato neka oni pozivu Mome udovolje i neka vjeruju u Mene, da bi bili na pravom putu.", i: "El-Bekara, 186" },
+            { v: "AJET", t: "Gospodaru moj, podari mi znanje, i uvrsti me među one koji su dobri, i učini da me po lijepom spominju oni što će poslije mene doći, i učini me jednim od onih kojima ćeš džennetske blagodati darovati.", i: "Eš-Šu'ara, 83-85" },
+            { v: "AJET", t: "Reci: Dogodiće nam se samo ono što nam Allah odredi, On je Gospodar naš. I neka se vjernici samo u Allaha pouzdaju!", i: "Et-Tewba, 51" },
+            { v: "AJET", t: "A oni koji budu vjerovali i dobra djela činili - oni će stanovnici Dženneta biti i u njemu će vječno boraviti.", i: "Al Bekare, 82" },
+            { v: "AJET", t: "Sjećajte se vi Mene, i Ja ću se vas sjetiti, i zahvaljujte Mi, i na blagodatima Mojim nezahvalni nemojte biti.", i: "El-Bekare, 152" },
+            { v: "AJET", t: "Pustio je dva mora da se dodiruju, između njih je pregrada i ona se ne miješaju – pa, koju blagodat Gospodara svoga poričete?!", i: "Er-Rahman, 19-21" },
+            { v: "AJET", t: "Dobro i zlo nisu isto! Zlo dobrim uzvrati, pa će ti dušmanin tvoj odjednom prisni prijatelj postati. To mogu postići samo strpljivi; to mogu postići samo vrlo sretni.", i: "Fussilet, 34" },
+            { v: "AJET", t: "Sve što je na Zemlji prolazno je, ostaje samo Gospodar tvoj, Veličanstveni i Plemeniti pa, koju blagodat Gospodara svoga poričete?!", i: "Er-Rahman, 26-28" },
+            { v: "AJET", t: "I nikako za bilo šta ne reci: '' Uradit ću to sigurno sutra! '' - ne dodavši: '' Ako Bog da! '' A kada zaboraviš, sjeti se Gospodara svoga i reci: ''Gospodar moj će me uputiti na ono što je bolje i korisnije od ovoga.''", i: "El-Kehf, 24" },
+            { v: "AJET", t: "U stvaranju nebesa i zemlje i u izmjeni noći i dana su, zaista, znamenja za razumom obdarene; za one koji stojeći, sjedeći i ležeći Allaha spominju i o stvaranju Nebesa i Zemlje razmišljaju.", i: "Ali-Imran, 190-191" },
+            { v: "AJET", t: "Molite se ponizno i u sebi Gospodaru svome, ne voli on one koji se glasno mole.", i: "El-Araf 55" },
+            { v: "AJET", t: "O, vjernici često Allaha spominjite i hvalite, i ujutro i naveče Ga veličajte.", i: "El-Ahzab 41-42" },
+            { v: "HADIS", t: "Najviše ljudi koji će ući u džennet bit će zbog bogobojaznosti (takvaluka) i lijepog ahlaka.", i: "Tirmizi" },
+            { v: "HADIS", t: "Meni najbliži od vas bit će oni koji imaju najljepši ahlak, koji su skrušeni i koji mire i zbližavaju.", i: "Tirmizi" },
+            { v: "HADIS", t: "Ko sakrije sramotu svoga brata na dunjaluku, Allah će sakriti njegovu i na dunjaluku i na ahiretu.", i: "Buharija i Muslim" },
+            { v: "HADIS", t: "Ko napusti raspravu kad nije u pravu, bude mu napravljena kuća u džennetskoj mahali, a ko ostavi raspravu kad je u pravu, bude mu izgrađena kuća u najodabranijem dijelu dženneta.", i: "Ibn Madže i Tirmizi" },
+            { v: "HADIS", t: "Musliman je muslimanu brat: ne nanosi mu nepravdu, ne uskraćuje mu njegova prava i ne ponižava ga. Čovjeku je dovoljno zla to što nipodaštava brata muslimana.", i: "Muslim" },
+            { v: "AJET", t: "O vjernici, budite strpljivi i izdržljivi, na granicama bdijte i Allaha se bojte, da biste postigli ono što želite!", i: "Ali-Imran, 200" },
+            { v: "AJET", t: "Allahovo je ono što je na nebesima i što je na Zemlji, i Allah je kao Gospodar dovoljan.", i: "En-Nisa, 132" },
+            { v: "AJET", t: "Život na ovom svijetu samo je igra i zabava, a onaj svijet je, zaista, bolji za one koji se Allaha boje. Zašto se ne opametite?", i: "El-En'am, 32" },
+            { v: "AJET", t: "Oni koji su pokorni Allahu i Poslaniku, bit će u društvu onih koje je Allah blagodario: vjerovjesnika, pravednika, šehida i dobrih ljudi, a divno li je to društvo!", i: "En-Nisa, 69" },
+            { v: "AJET", t: "To su Allahovi propisi, a onoga ko se pokorava Allahu i Poslaniku Njegovu On će uvest u dženetske bašče, ispod kojih teku rijeke, i u kojima će vječno ostati. To je uspjeh veliki!", i: "En-Nisa, 13" }
+        ];
+
+        // ── PRAYER NAMES ──────────────────────────────────────────────────────────
+        const names = ["Zora", "Sabah", "Izlazak sunca", "Podne", "Ikindija", "Akšam", "Jacija"];
+        const arabic = ["إمساك", "الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
+        const NO_NAMAZ = new Set(["Zora", "Izlazak sunca"]);
+        const getDisplayName = n => NO_NAMAZ.has(n) ? n.toUpperCase() : n.toUpperCase() + " - NAMAZ";
+
+        // ── HIJRI HELPERS ─────────────────────────────────────────────────────────
+        // Returns the current Hijri month (1 = Muharrem … 9 = Ramazan … 12 = Zul-hidždže)
+        function getHijriMonth() {
+            try {
+                const parts = new Intl.DateTimeFormat('en-u-ca-islamic', {
+                    month: 'numeric'
+                }).formatToParts(new Date());
+                const mp = parts.find(x => x.type === 'month');
+                return mp ? parseInt(mp.value) : null;
+            } catch (e) { return null; }
+        }
+
+        function isRamazan() {
+            return getHijriMonth() === 9;
+        }
+
+        // ── DYNAMIC NAME / TIME RESOLVERS ─────────────────────────────────────────
+        // Index 3 = Podne → Džuma on Fridays
+        // Index 6 = Jacija → Teravija during Ramazan (time = Akšam + 2h, rounded to full hour)
+
+        function getPrayerName(i) {
+            const dow = new Date().getDay(); // 0 Sun … 5 Fri … 6 Sat
+            if (i === 3 && dow === 5) return "Džuma";
+            if (i === 6 && teravijaMode()) return "Teravija";
+            return names[i];
+        }
+
+        function getPrayerArabic(i) {
+            // Teravija doesn't have a standard Arabic name slot — reuse العشاء style
+            // Džuma in Arabic: الجمعة
+            const dow = new Date().getDay();
+            if (i === 3 && dow === 5) return "الجمعة";
+            if (i === 6 && teravijaMode()) return "تراويح";
+            return arabic[i];
+        }
+
+        // Round a "HH:MM" time string to the nearest full hour
+        function roundToFullHour(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const rounded = m >= 30 ? (h + 1) % 24 : h;
+            return String(rounded).padStart(2, '0') + ':00';
+        }
+
+        // Add N hours to a "HH:MM" string, returns "HH:MM"
+        function addHours(timeStr, hours) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const total = (h + hours) % 24;
+            return String(total).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+        }
+
+        function addMinutes(timeStr, mins) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const t = ((h * 60 + m + Number(mins)) % 1440 + 1440) % 1440;
+            return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+        }
+
+        // ── RAMAZANSKI MOD (sabah.json → "ramazan": { from, until, sabah, jacija }) ──
+        // Active only between "from" and "until" (inclusive). Turned on/off in sabah.html.
+        function ramazanConfigured() {
+            return !!(manualSabah && 'ramazan' in manualSabah);
+        }
+        function activeRamazan() {
+            const r = manualSabah && manualSabah.ramazan;
+            if (!r || !r.from || !r.until) return null;
+            const t = todayISO();
+            if (t < r.from || t > r.until) return null;
+            if (!Number.isFinite(+r.sabah) || !Number.isFinite(+r.jacija)) return null;
+            return r;
+        }
+        function teravijaMode() {
+            return ramazanConfigured() ? !!activeRamazan() : isRamazan();
+        }
+
+        // Returns the effective time for prayer index i given the base vakatTimes array
+        // ── PODNE / DŽUMA: ustaljeno u BiH — 12:00 po zimskom, 13:00 po ljetnom računanju vremena.
+        // Kad je pravo podne (takvim) kasnije od toga (krajem januara – početkom marta, do 12:03), prikazuje se tačno podne.
+        function lastSunday(y, m) { const x = new Date(y, m + 1, 0); x.setDate(x.getDate() - x.getDay()); return x; }
+        function isSummerTime(d) {
+            const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            return day >= lastSunday(day.getFullYear(), 2) && day < lastSunday(day.getFullYear(), 9);
+        }
+        function podneTime(astro) {
+            const fixed = isSummerTime(new Date()) ? '13:00' : '12:00';
+            return astro && astro > fixed ? astro : fixed;
+        }
+
+        function getPrayerTime(i, times) {
+            // Podne i džuma: 12:00 zimi / 13:00 ljeti (ili pravo podne ako je kasnije)
+            if (i === 3 && times[3]) {
+                return podneTime(times[3]);
+            }
+
+            // Ramazanski mod (set in sabah.html): Teravija = Akšam + N minutes, exact
+            const ram = activeRamazan();
+            if (i === 6 && ram && times[5]) {
+                return addMinutes(times[5], ram.jacija);
+            }
+
+            // Mode never configured: old behaviour — Akšam + 2h rounded to full hour, by Hijri calendar
+            if (i === 6 && !ramazanConfigured() && isRamazan() && times[5]) {
+                return roundToFullHour(addHours(times[5], 2));
+            }
+
+            return times[i];
+        }
+
+        const CACHE_KEY = 'vaktija_cache';
+        let vakatTimes = [];
+        let izlazakRaw = '';
+
+        // ── SABAH CALCULATION ─────────────────────────────────────────────────────
+        const SABAH_KEY = 'vaktija_sabah';
+
+        function computeSabah(izlazakStr) {
+            const toM = s => { const [h, m] = s.split(':'); return +h * 60 + (+m); };
+            const toT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+            const iz = toM(izlazakStr);
+
+            const stored = localStorage.getItem(SABAH_KEY);
+            if (!stored) {
+                const sab = Math.round((iz - 37) / 15) * 15;
+                const result = toT(sab);
+                localStorage.setItem(SABAH_KEY, result);
+                return result;
+            }
+
+            const prevSab = toM(stored);
+            const diff = iz - prevSab;
+            if (diff >= 30 && diff <= 45) {
+                return stored;
+            }
+            const sab = Math.ceil((iz - 45) / 15) * 15;
+            const result = toT(sab);
+            localStorage.setItem(SABAH_KEY, result);
+            return result;
+        }
+
+        // ── DATA FETCH ────────────────────────────────────────────────────────────
+        const FALLBACK_TIMES = ["04:04", "05:00", "05:37", "11:54", "15:22", "18:11", "19:45"];
+        const FALLBACK_IZLAZAK = "05:37";
+
+        // ── MANUAL SABAH (sabah.json in repo, edited via sabah.html) ─────────────
+        // Manual time is used only if: format OK, today <= "until", and it lies
+        // between Zora and 10 min before Izlazak. Otherwise → automatic fallback.
+        const MANUAL_API = 'https://api.github.com/repos/h-suzanj/Bi-er/contents/sabah.json?ref=main';
+        const MANUAL_RAW = 'https://raw.githubusercontent.com/h-suzanj/Bi-er/main/sabah.json';
+        const MANUAL_KEY = 'vaktija_sabah_manual';
+        let manualSabah = null;
+        try { manualSabah = JSON.parse(localStorage.getItem(MANUAL_KEY)); } catch (e) { }
+
+        function todayISO() {
+            const d = new Date(), p = n => String(n).padStart(2, '0');
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        }
+
+        function getManualSabah(zora, izlazak) {
+            const m = manualSabah;
+            if (!m || typeof m.time !== 'string' || !/^\d{2}:\d{2}$/.test(m.time)) return null;
+            if (!m.until || todayISO() > m.until) return null;
+            const toM = s => { const [h, mm] = s.split(':'); return +h * 60 + (+mm); };
+            const t = toM(m.time);
+            if (zora && t < toM(zora)) return null;
+            if (izlazak && t > toM(izlazak) - 10) return null;
+            return m.time;
+        }
+
+        function resolveSabah() {
+            if (!izlazakRaw) return null;
+            const manual = getManualSabah(vakatTimes[0], izlazakRaw);
+            if (manual) return manual;
+            const ram = activeRamazan();
+            if (ram && vakatTimes[0]) {
+                const t = addMinutes(vakatTimes[0], ram.sabah);
+                const toM = x => { const [h, m] = x.split(':'); return +h * 60 + (+m); };
+                if (toM(t) <= toM(izlazakRaw) - 10) return t; // safety: never later than 10 min before Izlazak
+            }
+            return computeSabah(izlazakRaw);
+        }
+
+        // Local test mode: opened from this computer → read what sabah.html saved in this browser
+        const LOCAL_TEST = ['localhost', '127.0.0.1', ''].includes(location.hostname) || location.protocol === 'file:';
+        const TEST_KEY = 'sabah_test_json';
+        if (LOCAL_TEST) {
+            window.addEventListener('storage', e => { if (e.key === TEST_KEY) fetchManualSabah(); }); // instant update from the other tab
+            window.addEventListener('DOMContentLoaded', () => {
+                const b = document.createElement('div');
+                b.textContent = 'LOKALNI TEST';
+                b.style.cssText = 'position:fixed;top:6px;right:6px;z-index:9;background:#fff3cd;color:#7a5b00;border:1px dashed #b8860b;border-radius:6px;padding:2px 8px;font:700 12px sans-serif';
+                document.body.appendChild(b);
+            });
+        }
+
+        async function fetchManualSabah() {
+            if (LOCAL_TEST) {
+                try { manualSabah = JSON.parse(localStorage.getItem(TEST_KEY)) || { time: null, until: null }; } catch (e) { manualSabah = null; }
+                if (vakatTimes.length) { vakatTimes[1] = resolveSabah(); render(); }
+                refreshFooterIfChanged();
+                return;
+            }
+            let data = null;
+            try {
+                const r = await fetch(MANUAL_API, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+                if (r.ok) data = await r.json();
+            } catch (e) { }
+            if (!data) {
+                try {
+                    const r = await fetch(MANUAL_RAW + '?t=' + Date.now(), { cache: 'no-store' });
+                    if (r.ok) data = await r.json();
+                } catch (e) { }
+            }
+            if (data) {
+                manualSabah = data;
+                try { localStorage.setItem(MANUAL_KEY, JSON.stringify(data)); } catch (e) { }
+            }
+            if (vakatTimes.length) { vakatTimes[1] = resolveSabah(); render(); }
+            refreshFooterIfChanged();
+        }
+
+        function applyTimes(zora, izlazak, podne, ikindija, aksam, jacija) {
+            izlazakRaw = izlazak;
+            vakatTimes = [zora, null, izlazak, podne, ikindija, aksam, jacija];
+            vakatTimes[1] = resolveSabah();
+            render();
+        }
+
+        let fetchRetryTimer = null;
+
+        // Times come first from the built-in takvim (vaktija-kakanj.js), so the TV never depends on the API.
+        // The API is asked once as a check; vaktija.ba rate-limits it, so a failure is not retried while the takvim works.
+        async function fetchVakat() {
+            let local = null;
+            try { if (typeof window.vaktijaKakanj === 'function') local = window.vaktijaKakanj(); } catch (e) { }
+            if (local) applyTimes(local[0], local[1], local[2], local[3], local[4], local[5]);
+            try {
+                const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+                const res = await fetch("https://api.vaktija.ba/vaktija/v1/44", { signal: ctl.signal, cache: 'no-store' });
+                clearTimeout(to);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (!Array.isArray(data.vakat) || data.vakat.length < 6) throw new Error("format");
+                const api = data.vakat.slice(0, 6).map(t => {
+                    const [h, m] = t.split(':');
+                    return h.padStart(2, '0') + ':' + (m || '00').padStart(2, '0');
+                });
+                if (fetchRetryTimer) { clearTimeout(fetchRetryTimer); fetchRetryTimer = null; }
+                if (data.lokacija)
+                    document.getElementById('medžlis-line').innerText = 'Medžlis Islamske zajednice ' + data.lokacija;
+                applyTimes(api[0], api[1], api[2], api[3], api[4], api[5]);
+                localStorage.setItem(CACHE_KEY, JSON.stringify({ date: new Date().toDateString(), times: vakatTimes, izlazak: izlazakRaw }));
+            } catch (e) {
+                if (local) return;            // takvim already on screen
+                let loaded = false;
+                try {
+                    const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+                    if (c && c.times && c.times.length === 7) {
+                        applyTimes(c.times[0], c.izlazak, c.times[3], c.times[4], c.times[5], c.times[6]);
+                        loaded = true;
+                    }
+                } catch (e2) { }
+
+                if (!loaded) {
+                    applyTimes(
+                        FALLBACK_TIMES[0], FALLBACK_IZLAZAK,
+                        FALLBACK_TIMES[3], FALLBACK_TIMES[4],
+                        FALLBACK_TIMES[5], FALLBACK_TIMES[6]
+                    );
+                }
+
+                if (!fetchRetryTimer) {
+                    fetchRetryTimer = setTimeout(function retry() {
+                        fetchRetryTimer = null;
+                        fetchVakat();
+                    }, 2 * 60 * 1000);
+                }
+            }
+        }
+
+        function render() {
+            if (!vakatTimes.length) return;
+            const now = new Date();
+            let ai = -1;
+
+            // Build effective times (with Džuma/Teravija overrides applied)
+            const effectiveTimes = vakatTimes.map((t, i) => getPrayerTime(i, vakatTimes));
+
+            effectiveTimes.forEach((t, i) => {
+                const [h, m] = t.split(':'), d = new Date();
+                d.setHours(+h, +m, 0);
+                if (now >= d) ai = i;
+            });
+            if (ai === -1) ai = vakatTimes.length - 1;
+
+            // Sljedeći namaz u listi — samo ako je uključeno u aplikaciji (Postavke → TV prikaz)
+            const markNext = !!(manualSabah && manualSabah.tv && manualSabah.tv.oznaciSljedeci);
+            const ni = (ai + 1) % effectiveTimes.length;
+
+            document.getElementById('prayers').innerHTML = effectiveTimes.map((t, i) => `
+        <div class="row ${i === ai ? 'active' : (markNext && i === ni) ? 'next' : i < ai ? 'past' : ''}">
+            <div class="dot"></div>
+            <div class="name">${getPrayerName(i)}${(markNext && i === ni && i !== ai) ? '<span class="next-tag">SLIJEDI</span>' : ''}</div>
+            <div class="time">${t}</div>
+            <div class="ar">${getPrayerArabic(i)}</div>
+        </div>`).join('');
+        }
+
+        // ── CLOCK ─────────────────────────────────────────────────────────────────
+        let lastFlashMin = -1;
+
+        function flash() {
+            document.querySelectorAll('.clock-colon').forEach(el => {
+                el.classList.remove('flash');
+                void el.offsetWidth;
+                el.classList.add('flash');
+            });
+        }
+
+        function updateClock() {
+            const now = new Date(), p = n => String(n).padStart(2, '0');
+            if (now.getSeconds() === 0 && now.getMinutes() !== lastFlashMin) {
+                lastFlashMin = now.getMinutes();
+                flash();
+            }
+            const c = `<span class="clock-colon">:</span>`;
+            document.getElementById('clock').innerHTML = `<span>${p(now.getHours())}${c}${p(now.getMinutes())}</span><span class="sec">${p(now.getSeconds())}</span>`;
+
+            const mo = ["januar", "februar", "mart", "april", "maj", "juni", "juli", "august", "septembar", "oktobar", "novembar", "decembar"];
+            document.getElementById('date').innerText = `${now.getDate()}. ${mo[now.getMonth()]} ${now.getFullYear()}.`;
+
+            const hm = ["Muharrem", "Safer", "Rebiul-evvel", "Rebiul-ahir", "Džumadel-ula", "Džumadel-uhra", "Redžeb", "Ša'ban", "Ramazan", "Ševval", "Zul-ka'de", "Zul-hidždže"];
+            try {
+                const hf = new Intl.DateTimeFormat('en-u-ca-islamic', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
+                const hd = hf.find(x => x.type === 'day').value;
+                const hmon = parseInt(hf.find(x => x.type === 'month').value) - 1;
+                const hy = hf.find(x => x.type === 'year').value;
+                document.getElementById('hijri').innerText = `${String(hd).padStart(2, '0')}. ${hm[hmon]} ${hy}.`;
+            } catch (e) { }
+
+            buildDays();
+            updateIkamet();
+            render();
+        }
+
+        function buildDays() {
+            const today = [1, 2, 3, 4, 5, 6, 0], d = new Date().getDay(), lb = ["P", "U", "S", "Č", "P", "S", "N"];
+            document.getElementById('days-row').innerHTML = today.map((x, i) =>
+                `<div class="day-pill ${x === d ? 'active' : ''}">${lb[i]}</div>`).join('');
+        }
+
+        function updateIkamet() {
+            const now = new Date();
+
+            // Build effective times array for countdown logic
+            const effectiveTimes = vakatTimes.map((t, i) => getPrayerTime(i, vakatTimes));
+
+            for (let i = 0; i < effectiveTimes.length; i++) {
+                const [h, m] = effectiveTimes[i].split(':'), d = new Date();
+                d.setHours(+h, +m, 0, 0);
+                if (d > now) {
+                    const diff = d - now;
+                    const hr = Math.floor(diff / 3600000);
+                    const mn = Math.floor((diff % 3600000) / 60000);
+                    const sc = Math.floor((diff % 60000) / 1000);
+                    document.getElementById('ikamet').innerText = `${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}:${String(sc).padStart(2, '0')}`;
+                    document.getElementById('next-latin').innerText = getDisplayName(getPrayerName(i));
+                    document.getElementById('next-sep').innerText = '|';
+                    document.getElementById('next-arabic').innerText = getPrayerArabic(i);
+                    return;
+                }
+            }
+
+            // After last prayer — count down to tomorrow's Zora
+            if (vakatTimes.length > 0) {
+                const [zh, zm] = effectiveTimes[0].split(':'), t = new Date();
+                t.setDate(t.getDate() + 1); t.setHours(+zh, +zm, 0, 0);
+                const diff = t - now;
+                const hr = Math.floor(diff / 3600000);
+                const mn = Math.floor((diff % 3600000) / 60000);
+                const sc = Math.floor((diff % 60000) / 1000);
+                document.getElementById('ikamet').innerText = `${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}:${String(sc).padStart(2, '0')}`;
+                document.getElementById('next-latin').innerText = 'ZORA';
+                document.getElementById('next-sep').innerText = '|';
+                document.getElementById('next-arabic').innerText = arabic[0];
+            }
+        }
+
+        // ── FOOTER ────────────────────────────────────────────────────────────────
+        // Cycles through all 50 entries sequentially, one every 10 seconds
+        let footerIndex = 0;
+        // Veličine trake su za 1920×1080 i skaliraju se prema ekranu (isto kao --u u CSS-u)
+        const screenUnit = () => Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const FOOTER_MAX = 26, FOOTER_MIN = 16;
+
+        // Shrinks the font of long texts until they fit inside the green bar; short texts stay at 17px
+        function fitFooter() {
+            const el = document.getElementById('footer-text');
+            const bar = el.parentElement;
+            const cs = getComputedStyle(bar);
+            const room = bar.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            const u = screenUnit();
+            let size = FOOTER_MAX;
+            el.style.fontSize = (size * u) + 'px';
+            while (el.offsetHeight > room && size > FOOTER_MIN) {
+                size -= 0.5;
+                el.style.fontSize = (size * u) + 'px';
+            }
+        }
+
+        // item = { v: vrsta (AJET / HADIS / HADIS KUDSI / DOVA / OBAVIJEST), t: tekst, i: izvor }
+        function showFooter(item) {
+            const el = document.getElementById('footer-text');
+            el.textContent = '';
+            if (item.v) {
+                const tag = document.createElement('span');
+                tag.className = 'ob-tag'; tag.textContent = item.v;
+                el.appendChild(tag);
+            }
+            el.appendChild(document.createTextNode(item.t + (item.i ? ' (' + item.i + ')' : '')));
+            fitFooter();
+        }
+
+        // ── EKRAN UVIJEK BUDAN ──
+        // Čuvar ekrana (sat) na Android TV-u prekrivao je vaktiju. Dva načina da ga spriječimo:
+        // 1) Screen Wake Lock (gdje preglednik to podržava), 2) mali video koji se stalno vrti.
+        let wakeLock = null;
+        async function keepAwake() {
+            try {
+                if ('wakeLock' in navigator && !wakeLock) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => { wakeLock = null; });
+                }
+            } catch (e) { wakeLock = null; }
+            const v = document.getElementById('budan');
+            if (v && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => { }); }
+        }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+        setInterval(keepAwake, 60 * 1000);   // provjera svake minute
+        keepAwake();
+
+        // ── OBAVIJESTI (sabah.json → "obavijesti": [{ text, from, until }], set in sabah.html) ──
+        // While any is active they replace the hadiths; several rotate every 20 s.
+        const HADITH_MS = 120000, OBAVIJEST_MS = 20000;
+        let obIndex = 0, footerTimer = null, footerKey = '';
+
+        function activeObavijesti() {
+            const list = manualSabah && Array.isArray(manualSabah.obavijesti) ? manualSabah.obavijesti : [];
+            const t = todayISO();
+            return list.filter(o => o && typeof o.text === 'string' && o.text.trim() && o.from <= t && t <= o.until);
+        }
+
+        function nextFooter(fade) {
+            clearTimeout(footerTimer);
+            const obs = activeObavijesti();
+            footerKey = JSON.stringify(obs);
+            let item, isOb = obs.length > 0;
+            if (isOb) { obIndex = obIndex % obs.length; item = { v: 'OBAVIJEST', t: obs[obIndex].text, i: '' }; obIndex++; }
+            else { footerIndex = (footerIndex + 1) % FOOTER_TEXTS.length; item = FOOTER_TEXTS[footerIndex]; }
+            const el = document.getElementById('footer-text');
+            if (fade) {
+                el.classList.add('fade-out');
+                setTimeout(() => { showFooter(item); el.classList.remove('fade-out'); }, 850);
+            } else showFooter(item);
+            footerTimer = setTimeout(() => nextFooter(true), isOb ? OBAVIJEST_MS : HADITH_MS);
+        }
+
+        // Called when sabah.json changes: switch at once if the active obavijesti changed
+        function refreshFooterIfChanged() {
+            if (JSON.stringify(activeObavijesti()) !== footerKey) { obIndex = 0; nextFooter(true); }
+        }
+        window.addEventListener('resize', fitFooter);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFooter);
+
+        // ── INIT ──────────────────────────────────────────────────────────────────
+        (() => {
+            // Start at a random entry so it doesn't always begin from #1 on page load
+            footerIndex = Math.floor(Math.random() * FOOTER_TEXTS.length) - 1;
+            nextFooter(false);
+        })();
+
+        // One-time migration: clear stale sabah
+        (() => {
+            localStorage.removeItem(SABAH_KEY);
+        })();
+
+        setInterval(updateClock, 1000);
+        updateClock();
+        fetchVakat();
+        fetchManualSabah();
+        setInterval(fetchManualSabah, 10 * 60 * 1000);
+
+        // Refresh prayer times at midnight
+        const _n = new Date();
+        const _ms = new Date(_n.getFullYear(), _n.getMonth(), _n.getDate() + 1) - _n;
+        setTimeout(() => { fetchVakat(); setInterval(fetchVakat, 86400000); }, _ms);
+
+        // Pixel-shift anti-burn-in
+        setInterval(() => {
+            document.body.style.transform = "translate(" + Math.random() + "px," + Math.random() + "px)";
+        }, 15000);
+
+
+        let lastTick = Date.now();
+
+        setInterval(() => {
+            const now = Date.now();
+            if (now - lastTick > 30000) {
+                location.reload();
+            }
+            lastTick = now;
+        }, 2000);
+    </script>
+</body>
+
+</html>
